@@ -1,0 +1,17 @@
+strategy,degree_bucket,support,acc
+random,lowest degree quarter,14731,0.5482316203923698
+random,second quarter,11300,0.6323008849557522
+random,third quarter,10820,0.6896487985212569
+random,highest degree quarter,11752,0.7693158611300204
+entropy,lowest degree quarter,14731,0.5719231552508316
+entropy,second quarter,11300,0.6450442477876106
+entropy,third quarter,10820,0.6987060998151571
+entropy,highest degree quarter,11752,0.76999659632403
+margin,lowest degree quarter,14731,0.5626230398479397
+margin,second quarter,11300,0.6478761061946903
+margin,third quarter,10820,0.7009242144177449
+margin,highest degree quarter,11752,0.7852280462899932
+shift_margin,lowest degree quarter,14731,0.5595003733622972
+shift_margin,second quarter,11300,0.6503539823008849
+shift_margin,third quarter,10820,0.7123844731977819
+shift_margin,highest degree quarter,11752,0.78071817562968

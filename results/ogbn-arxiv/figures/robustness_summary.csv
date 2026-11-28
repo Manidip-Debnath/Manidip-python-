@@ -1,0 +1,7 @@
+variant,kendall_tau_vs_default,same_sign_of_gap_as_default
+20% label noise,0.33333333333333337,1.0
+40% label noise,0.33333333333333337,1.0
+narrow net + strong weight decay,1.0,1.0
+one-shot selection (one huge batch),1.0,1.0
+small batches,1.0,1.0
+wide net + high dropout,1.0,1.0

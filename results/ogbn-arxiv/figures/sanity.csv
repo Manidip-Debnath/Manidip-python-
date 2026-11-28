@@ -1,0 +1,9 @@
+check,status,detail
+label count equals budget (oracle audit),PASS,630 rows
+all strategies identical at the first budget (ssl=none),PASS,max spread over strategies 0.00e+00 (non-zero means pairing or determinism is broken)
+all strategies identical at the first budget (ssl=pseudo),PASS,max spread over strategies 0.00e+00 (non-zero means pairing or determinism is broken)
+same number of seeds in every cell,PASS,seeds per cell: [6]
+no duplicate rows,PASS,
+one training configuration per strategy,PASS,"configs per strategy: age=1, badge=1, balanced_entropy=1, bald=1, coreset=1, degree=1, entropy=1, margin=1, random=1, shift_margin=1, typiclust=1"
+"accuracy within [0, 1]",PASS,
+largest budget leaves selection freedom (<= 30% of pool),PASS,largest budget is 10% of the label pool; above ~30% strategies converge by construction

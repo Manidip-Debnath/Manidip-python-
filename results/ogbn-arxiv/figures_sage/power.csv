@@ -1,0 +1,3 @@
+run,n_labeled,n_seeds,sd_of_paired_gap,min_detectable_pts,min_detectable_pts_bonferroni,seeds_for_1pt,seeds_for_1pt_bonferroni,seeds_for_half_pt_bonferroni,comparisons
+entropy,9094,3,0.0019537814651302485,0.6377227788780965,0.8523961583405426,3,3,5,2
+margin,9094,3,0.008170586439668618,2.6669149965663137,3.5646650441013215,8,10,28,2

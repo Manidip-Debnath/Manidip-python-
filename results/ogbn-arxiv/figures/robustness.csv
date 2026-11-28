@@ -1,0 +1,43 @@
+variant,strategy,n_labeled,acc_mean,gap_to_random,n_seeds
+default,margin,909,0.5702597233366938,-0.0015705477713995701,3
+default,margin,4547,0.6435336639027769,0.029113429212188513,3
+default,random,909,0.5718302711080935,0.0,3
+default,random,4547,0.6144202346905884,0.0,3
+default,shift_margin,909,0.5769465533677619,0.005116282259668425,3
+default,shift_margin,4547,0.6460575135965544,0.031637278905966015,3
+narrow net + strong weight decay,margin,909,0.5476342338264442,0.0,3
+narrow net + strong weight decay,margin,4547,0.6203732279900418,0.013565692104053931,3
+narrow net + strong weight decay,random,909,0.5476342338264442,0.0,3
+narrow net + strong weight decay,random,4547,0.6068075358859878,0.0,3
+narrow net + strong weight decay,shift_margin,909,0.5476342338264442,0.0,3
+narrow net + strong weight decay,shift_margin,4547,0.6314150704003182,0.024607534514330398,3
+wide net + high dropout,margin,909,0.5657195372027789,0.0,3
+wide net + high dropout,margin,4547,0.6399330631168172,0.012722122777057643,3
+wide net + high dropout,random,909,0.5657195372027789,0.0,3
+wide net + high dropout,random,4547,0.6272109403397595,0.0,3
+wide net + high dropout,shift_margin,909,0.5657195372027789,0.0,3
+wide net + high dropout,shift_margin,4547,0.6491437428416628,0.021932802501903177,3
+20% label noise,margin,909,0.4929942596136041,0.0,3
+20% label noise,margin,4547,0.5964926719201146,0.03862587357433352,3
+20% label noise,random,909,0.4929942596136041,0.0,3
+20% label noise,random,4547,0.5578667983457811,0.0,3
+20% label noise,shift_margin,909,0.4929942596136041,0.0,3
+20% label noise,shift_margin,4547,0.5958342763478249,0.037967478002043774,3
+40% label noise,margin,909,0.40913798188040523,0.0,3
+40% label noise,margin,4547,0.5169159654067993,0.03182931094788386,3
+40% label noise,random,909,0.40913798188040523,0.0,3
+40% label noise,random,4547,0.4850866544589154,0.0,3
+40% label noise,shift_margin,909,0.40913798188040523,0.0,3
+40% label noise,shift_margin,4547,0.5114773436481973,0.026390689189281835,3
+small batches,margin,909,0.5653971977038454,0.0,3
+small batches,margin,4547,0.6460369387349204,0.02772805519549552,3
+small batches,random,909,0.5653971977038454,0.0,3
+small batches,random,4547,0.6183088835394248,0.0,3
+small batches,shift_margin,909,0.5653971977038454,0.0,3
+small batches,shift_margin,4547,0.6464004279571219,0.028091544417697123,3
+one-shot selection (one huge batch),margin,909,0.5653971977038454,0.0,3
+one-shot selection (one huge batch),margin,4547,0.637532662592844,0.024244045292128757,3
+one-shot selection (one huge batch),random,909,0.5653971977038454,0.0,3
+one-shot selection (one huge batch),random,4547,0.6132886173007153,0.0,3
+one-shot selection (one huge batch),shift_margin,909,0.5653971977038454,0.0,3
+one-shot selection (one huge batch),shift_margin,4547,0.643711979370272,0.03042336206955676,3

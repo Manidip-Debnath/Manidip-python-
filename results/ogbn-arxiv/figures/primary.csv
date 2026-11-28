@@ -1,0 +1,2 @@
+primary,n_seeds,mean_diff_pts,ci95_lo_pts,ci95_hi_pts,cohen_dz,ttest_p,perm_p,min_p,declared_at,declared_before_results,looks,ttest_p_adj_looks,perm_p_adj_looks
+margin:aulc,6,1.4242160231128767,0.948179349810659,1.9002526964150945,3.1397224991039625,0.0005927202167983073,0.03125,0.03125,2026-11-22 01:57:45,True,2,0.0011854404335966146,0.0625

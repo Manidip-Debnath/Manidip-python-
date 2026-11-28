@@ -1,0 +1,11 @@
+{
+  "primary": "margin:aulc",
+  "declared_at": "2026-11-22 01:57:45",
+  "results_existed_at_declaration": false,
+  "interim_looks": [
+    {
+      "note": "milestone report (2026-11-09): seeds 0-2 on the same laptop, +0.91 points, t-test p = 0.059, exact permutation p = 0.25; seeds 3-5 were added afterwards because the result was inconclusive",
+      "recorded_at": "2026-11-22 01:57:45"
+    }
+  ]
+}
