@@ -11,8 +11,8 @@
 ![Datasets](https://img.shields.io/badge/OGB-arxiv_%7C_products-FFCB05)
 ![Course](https://img.shields.io/badge/CIS_581-UM--Dearborn_Fall_2026-FFCB05)
 
-CIS 581 Computational Learning · Final Project · Fall 2026
-Department of Computer and Information Science, University of Michigan–Dearborn
+CIS 581 Computational Learning · Final Project · Fall 2026<br>
+Department of Computer and Information Science, University of Michigan–Dearborn<br>
 Instructor: Dr. Srijita Das
 
 **Nabonita Das** (primary author, UMID 35226076) · **Masood Hadi** (UMID 36874675)
