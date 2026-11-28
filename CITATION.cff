@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Label-Efficient Node Classification under Distribution Shift: Active Learning, Pseudo-Labeling and Explanation Fidelity on Open Graph Benchmarks"
+type: software
+authors:
+  - family-names: Das
+    given-names: Nabonita
+    affiliation: "University of Michigan-Dearborn"
+  - family-names: Hadi
+    given-names: Masood
+    affiliation: "University of Michigan-Dearborn"
+date-released: 2026-11-28
+version: 1.0.0
+repository-code: "https://github.com/Nabonita-Das/Cs_581_final_project"
+keywords:
+  - active learning
+  - graph neural networks
+  - node classification
+  - distribution shift
+  - semi-supervised learning
+  - explainability
+  - open graph benchmark
+preferred-citation:
+  type: report
+  title: "Label-Efficient Node Classification under Distribution Shift: Active Learning, Pseudo-Labeling and Explanation Fidelity on Open Graph Benchmarks"
+  authors:
+    - family-names: Das
+      given-names: Nabonita
+    - family-names: Hadi
+      given-names: Masood
+  institution:
+    name: "University of Michigan-Dearborn"
+  year: 2026
+  notes: "CIS 581 Computational Learning, final project report"
