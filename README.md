@@ -7,7 +7,9 @@
 ![Python](https://img.shields.io/badge/Python-3.13-00274C?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.15-00274C?logo=pytorch&logoColor=white)
 ![PyG](https://img.shields.io/badge/PyTorch_Geometric-2.8-00274C)
-![Tests](https://img.shields.io/badge/tests-144_passing-2E8B57)
+[![tests](https://github.com/Nabonita-Das/Cs_581_final_project/actions/workflows/tests.yml/badge.svg)](https://github.com/Nabonita-Das/Cs_581_final_project/actions/workflows/tests.yml)
+![Tests](https://img.shields.io/badge/tests-144-2E8B57)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Nabonita-Das/Cs_581_final_project/blob/main/notebooks/run_on_colab_T4_gpu.ipynb)
 ![Datasets](https://img.shields.io/badge/OGB-arxiv_%7C_products-FFCB05)
 ![Course](https://img.shields.io/badge/CIS_581-UM--Dearborn_Fall_2026-FFCB05)
 
@@ -22,6 +24,22 @@ Instructor: Dr. Srijita Das
 <img src="docs/images/learning_curves.png" width="95%" alt="Learning curves on ogbn-arxiv and ogbn-products">
 
 </div>
+
+---
+
+## At a glance
+
+| | ogbn-arxiv | ogbn-products |
+|---|:---:|:---:|
+| **Margin vs random (AULC, primary test)** | **+1.42** pts · 95% CI [0.95, 1.90] · p < 0.001 | **+2.06** pts · 95% CI [1.69, 2.43] · p = 0.002 |
+| **Labels saved by margin sampling** | **1.76×** fewer | **1.68×** fewer |
+| **Correct & Smooth gain** | +2.7 to +4.8 pts | +4.2 to +6.3 pts |
+| **Best AULC run** | shift-margin + pseudo-labels (60.95%) | margin + pseudo-labels (65.08%) |
+| **Explanations** | occlusion / integrated gradients ≈ 4× random edges; GNNExplainer ≈ random | – |
+
+> **In one sentence:** choosing labels by margin uncertainty reaches the same accuracy as random labeling with about
+> 40% fewer labels on both graphs, Correct & Smooth adds 3–6 points for free, and integrated gradients (not
+> GNNExplainer) gives faithful, stable edge explanations.
 
 ---
 
@@ -267,7 +285,10 @@ The full write-up is in [`report/Final_Report.pdf`](report/Final_Report.pdf) and
 ```
 Cs_581_final_project/
 ├── README.md
+├── CITATION.cff               citation metadata ("Cite this repository")
+├── Makefile                   install / test / arxiv / products / analyze
 ├── requirements.txt
+├── .github/workflows/         continuous integration: runs the 144 tests on every push
 ├── src/                      project code (data, selection, training, pseudo-labels, C&S, explanations, statistics, reports)
 ├── tests/                    144 automated tests (unit, end-to-end, statistical, mutation)
 ├── notebooks/
@@ -305,6 +326,18 @@ Cs_581_final_project/
 ---
 
 ## How to run
+
+### Quick start
+
+```bash
+git clone https://github.com/Nabonita-Das/Cs_581_final_project.git
+cd Cs_581_final_project
+make install      # CPU PyTorch + requirements
+make test         # 144 tests, about 2 minutes
+make arxiv        # main ogbn-arxiv grid (about 2.5 h on a laptop CPU)
+```
+
+Or run everything in the browser: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Nabonita-Das/Cs_581_final_project/blob/main/notebooks/run_on_colab_T4_gpu.ipynb)
 
 **Option 1: notebooks (recommended).** Open a notebook in `notebooks/` that matches your machine and run all cells.
 Each notebook writes the code to `src/` and `tests/`, runs the 144 tests, runs the experiments and writes everything
@@ -355,6 +388,8 @@ Budgets written as `p0.05` are fractions of the label pool; plain numbers are ab
 ---
 
 ## Citation
+
+GitHub's **"Cite this repository"** button (from [`CITATION.cff`](CITATION.cff)) gives APA and BibTeX. BibTeX:
 
 ```bibtex
 @misc{das2026labelefficient,
