@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.hypothesis/
+.pytest_cache/
+.venv/
+data/
+.ipynb_checkpoints/
+.DS_Store
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
