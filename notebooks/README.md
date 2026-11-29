@@ -9,3 +9,5 @@
 
 Each notebook writes the project code to `src/` and `tests/`, runs the 144 tests, runs the experiments and writes
 everything to `results/`. Finished steps are skipped on a second run, so a stopped run can be resumed.
+
+`second_machine_rerun_windows_cpu_with_outputs.ipynb`: the ogbn-arxiv grid re-run on a second machine (Windows laptop, CPU), kept as reproducibility evidence. Primary result: margin vs random +1.39 AULC points, 95% CI [0.87, 1.92], 6/6 seeds.

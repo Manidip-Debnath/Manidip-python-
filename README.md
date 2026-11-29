@@ -56,6 +56,8 @@ Instructor: Dr. Srijita Das
 9. [Reproducibility](#reproducibility)
 10. [Limitations](#limitations)
 11. [Citation](#citation)
+12. [Individual contributions](#individual-contributions)
+13. [Generative AI disclosure](#generative-ai-disclosure)
 
 ---
 
@@ -275,7 +277,7 @@ Holm correction; degree selection is significantly worse (−4.34).
 
 <p align="center"><img src="docs/images/slides_gallery.png" width="95%" alt="Selected slides from the final presentation"></p>
 
-The full write-up is in [`report/Final_Report.pdf`](report/Final_Report.pdf) and the 15 slides in
+The full write-up is in [`report/Final_Report.pdf`](report/Final_Report.pdf) (5 pages, course template) and the 10 slides in
 [`presentation/Final_Presentation.pptx`](presentation/Final_Presentation.pptx) (PDF: [`Final_Presentation.pdf`](presentation/Final_Presentation.pdf)).
 
 ---
@@ -293,6 +295,7 @@ Cs_581_final_project/
 ├── tests/                    144 automated tests (unit, end-to-end, statistical, mutation)
 ├── notebooks/
 │   ├── label_efficient_learning_final_run_with_outputs.ipynb   final run, all outputs
+│   ├── second_machine_rerun_windows_cpu_with_outputs.ipynb    arxiv re-run on a second machine (+1.39 [0.87, 1.92])
 │   ├── run_on_colab_T4_gpu.ipynb                               Google Colab (T4 GPU)
 │   ├── run_on_windows_cpu.ipynb                                Windows + VS Code (CPU)
 │   └── run_on_mac_cpu.ipynb                                    Mac + VS Code (CPU)
@@ -302,9 +305,9 @@ Cs_581_final_project/
 │   ├── environment.json      software and hardware of each run
 │   └── tests_summary.json
 ├── report/
-│   ├── Final_Report.pdf      final report (IEEE conference format)
+│   ├── Final_Report.pdf      final report (course template, 7 sections, 11 pt)
 │   └── overleaf_source/      LaTeX source
-├── presentation/             final presentation (PowerPoint and PDF, with speaker notes)
+├── presentation/             final presentation (10 slides, PowerPoint and PDF, speaker notes) and Q&A practice sheet
 ├── milestone/                milestone slides, milestone paper and its LaTeX source
 └── proposal/                 project proposal slides
 ```
@@ -372,7 +375,7 @@ Budgets written as `p0.05` are fractions of the label pool; plain numbers are ab
 - `results/environment.json` records the software versions and hardware of each run: the ogbn-arxiv grid ran on a
   10-core laptop CPU (about 2.5 hours), the ogbn-products study on a workstation GPU (about 13 minutes).
 - The primary comparison and its interim look are recorded in `results/*/preregistration.json`.
-- The ogbn-arxiv grid was also rerun on a second machine (Windows laptop): margin vs random +1.39 [0.87, 1.92].
+- The ogbn-arxiv grid was also rerun on a second machine (Windows laptop): margin vs random +1.39 [0.87, 1.92]; the notebook with all outputs is [`notebooks/second_machine_rerun_windows_cpu_with_outputs.ipynb`](notebooks/second_machine_rerun_windows_cpu_with_outputs.ipynb).
 
 ---
 
@@ -400,6 +403,29 @@ GitHub's **"Cite this repository"** button (from [`CITATION.cff`](CITATION.cff))
   note   = {CIS 581 Computational Learning, University of Michigan--Dearborn}
 }
 ```
+
+## Individual contributions
+
+- **Nabonita Das** (project lead, majority of the work): chose the topic, datasets and research questions; designed the
+  experimental protocol, hypotheses and statistical analysis; implemented and tested the pipeline; ran every experiment
+  (lab GPU, Mac, Colab); analysed and verified all results; wrote the report, built the presentation and this repository.
+- **Masood Hadi**: helped with the literature review on active learning, checked result tables, proofread the report and
+  helped rehearse the presentation.
+
+## Generative AI disclosure
+
+As required by the CIS 481/581 Generative AI policy:
+
+- **AI tool used:** Claude (Anthropic).
+- **Purpose:** debugging and code suggestions for the Python pipeline and unit tests, suggestions for statistical
+  checks, adapting the notebooks to Colab, Mac and Windows, figure code, and organising and editing the wording of the
+  report, slides and this README.
+- **Independent work:** we chose the problem, datasets, research questions and hypotheses, designed the experiments,
+  ran all experiments ourselves (university lab GPU, personal laptops and Colab), interpreted the results and wrote the
+  conclusions.
+- **Verification:** code review, 144 automated tests (including mutation tests, run by CI on every push), comparison
+  with published OGB accuracies (Gate 1), eight integrity checks on every result file, and a re-run on a second
+  machine. Every reported number is read from the result files in [`results/`](results/).
 
 ## Acknowledgment
 

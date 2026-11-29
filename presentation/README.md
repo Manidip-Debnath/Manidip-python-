@@ -1,9 +1,13 @@
 # Final presentation
 
-15 slides in University of Michigan–Dearborn colours, with speaker notes on every slide:
-[`Final_Presentation.pptx`](Final_Presentation.pptx) (editable) and [`Final_Presentation.pdf`](Final_Presentation.pdf).
+10 slides in University of Michigan-Dearborn colours, following the CIS 481/581 presentation template, with timed
+speaker notes (about 10 minutes): [`Final_Presentation.pptx`](Final_Presentation.pptx) (editable) and
+[`Final_Presentation.pdf`](Final_Presentation.pdf).
 
-1. Title · 2. Motivation · 3. Research questions and hypotheses · 4. Datasets · 5. Problem formulation ·
-6. System architecture · 7. Methods · 8. Evaluation protocol · 9. RQ1 learning curves · 10. H1 primary result ·
-11. All strategies · 12. Shift-aware selection, transfer, robustness · 13. RQ3 pseudo-labels and Correct & Smooth ·
-14. RQ4 explanations · 15. Conclusions, limitations and future work
+1. Title and project overview · 2. Problem and motivation · 3. Objectives and success criteria ·
+4. Background and existing approaches · 5. Proposed approach and architecture · 6. Technical decisions and methodology ·
+7. Results and evaluation (1 of 2) · 8. Results and evaluation (2 of 2) · 9. Discussion, limitations and lessons learned ·
+10. Conclusion, individual contributions and AI disclosure
+
+[`QA_Practice_Sheet.pdf`](QA_Practice_Sheet.pdf): likely questions with short answers, for rehearsing the Q&A.
+[`Backup_Slides_for_QA.pptx`](Backup_Slides_for_QA.pptx) ([PDF](Backup_Slides_for_QA.pdf)): three backup slides for questions (hyper-parameters, Gate 1, full AULC table and per-class results); not part of the 10-slide talk.

@@ -1,825 +1,444 @@
-% =====================================================================
-%  Final Project Report (IEEE conference format)
-%  Label-Efficient Node Classification under Distribution Shift
-%
-%  Overleaf: New Project > Upload Project > choose this zip. Compiler: pdfLaTeX.
-%  IEEEtran is built into Overleaf; the copy of IEEEtran.cls in this folder is only for local builds.
-%  Every plot is drawn with pgfplots from the numbers in our result files, so no image files are needed.
-% =====================================================================
-\documentclass[conference]{IEEEtran}
-
+% CIS 581 Final Project Report: follows the course template (sections 1-7), 11-point type.
+% Overleaf: upload the folder, compiler pdfLaTeX.
+\documentclass[11pt,twocolumn]{article}
+\usepackage[letterpaper,margin=0.7in,columnsep=0.25in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amssymb}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{amsmath}
 \usepackage{booktabs}
-\usepackage{multirow}
-\usepackage{array}
 \usepackage[table]{xcolor}
 \usepackage{graphicx}
 \usepackage{tikz}
-\usetikzlibrary{positioning, arrows.meta, fit, calc, backgrounds, decorations.pathreplacing}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
 \usepackage{cite}
-\usepackage{stfloats}
-\usepackage{balance}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Label-Efficient Node Classification under Distribution Shift}, pdfauthor={Nabonita Das}}
 
-\definecolor{accentblue}{HTML}{00274C}
-\definecolor{accentgold}{HTML}{FFCB05}
-\definecolor{accentlight}{HTML}{EEF2F7}
-\definecolor{cA}{HTML}{00274C}
+\definecolor{umblue}{HTML}{00274C}
+\definecolor{ummaize}{HTML}{FFCB05}
+\definecolor{umlight}{HTML}{EEF2F7}
 \definecolor{cB}{HTML}{D86018}
 \definecolor{cC}{HTML}{2E8B57}
 \definecolor{cD}{HTML}{8B1E3F}
 \definecolor{cE}{HTML}{7A7A7A}
-\definecolor{cF}{HTML}{5B6EE1}
+\newcommand{\fillin}[1]{\textcolor{red}{\textbf{[#1]}}}
 
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
-\newcommand{\ci}[2]{[$#1$,\,$#2$]}
-\newcommand{\pass}{\textcolor{cC}{\textbf{pass}}}
-\newcommand{\fail}{\textcolor{cD}{\textbf{fail}}}
+\titleformat{\section}{\normalsize\bfseries\color{umblue}}{\thesection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titleformat{\subsection}{\normalsize\bfseries\itshape}{\thesubsection}{0.4em}{}
+\titlespacing*{\subsection}{0pt}{4pt}{2pt}
+\setlist{nosep,leftmargin=1.1em}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\floatsep}{6pt}
+\setlength{\abovecaptionskip}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{3.5pt}
+\pgfplotsset{rep/.style={grid=major,grid style={gray!20},tick label style={font=\footnotesize},label style={font=\footnotesize},
+  legend style={font=\scriptsize,draw=none,fill=white,fill opacity=0.85,text opacity=1},legend cell align=left,mark size=1.3pt}}
 
-\pgfplotsset{
-  report/.style={grid=major, grid style={gray!20}, tick label style={font=\scriptsize},
-    label style={font=\footnotesize}, legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.85,
-    text opacity=1}, legend cell align=left, mark size=1.5pt}
-}
+\title{\vspace{-0.6in}\textbf{Label-Efficient Node Classification under Distribution Shift:\\ Active Learning, Pseudo-Labeling and Explanation Fidelity on Open Graph Benchmarks}}
+\author{Nabonita Das (UMID 35226076) \quad Masood Hadi (UMID 36874675)\\
+\small CIS 581 Computational Learning, Final Project Report, Fall 2026 \quad Instructor: Dr.\ Srijita Das\\
+\small Department of Computer and Information Science, University of Michigan--Dearborn\\
+\small Code, notebooks and all results: \url{https://github.com/Nabonita-Das/Cs_581_final_project}}
+\date{\vspace{-0.35in}}
 
 \begin{document}
-
-\title{Label-Efficient Node Classification under Distribution Shift: Active Learning, Pseudo-Labeling and Explanation Fidelity on Open Graph Benchmarks}
-
-\author{
-\IEEEauthorblockN{Nabonita Das}
-\IEEEauthorblockA{Department of Computer and Information Science\\
-University of Michigan-Dearborn\\
-Dearborn, MI, USA\\
-UMID 35226076}
-\and
-\IEEEauthorblockN{Masood Hadi}
-\IEEEauthorblockA{Department of Computer and Information Science\\
-University of Michigan-Dearborn\\
-Dearborn, MI, USA\\
-UMID 36874675}
-}
-
 \maketitle
 
-\begin{abstract}
-On large graphs, labels are expensive, and the nodes that can be labeled are rarely a random sample of the nodes on
-which a model is used. We study how far a small label budget goes when the labeled pool and the test set differ in
-distribution, on ogbn-arxiv (older versus newer papers) and ogbn-products (best-selling versus long-tail products).
-We compare eleven active-learning strategies, including a shift-aware margin strategy of our own, with random
-selection; measure what pseudo-labeling and Correct \& Smooth add; and test whether graph neural network explanations
-are faithful and stable. All comparisons are paired by seed, multiple tests are Holm-corrected, and one primary
-comparison was declared in advance. Margin sampling beats random selection on both datasets: $+1.42$ points of area
-under the learning curve on ogbn-arxiv (95\% CI \ci{0.95}{1.90}, six seeds, $p<0.001$) and $+2.06$ points on
-ogbn-products (CI \ci{1.69}{2.43}, three seeds), reaching random selection's accuracy with 1.7 to 1.8 times fewer
-labels. The shift-aware variant ranks first on ogbn-arxiv but is not better than plain margin, and on ogbn-products it
-is worse. Correct \& Smooth adds 2.7 to 6.3 points at every budget; it overlaps with active learning on ogbn-arxiv but
-complements it on ogbn-products. Occlusion and gradient-based explanations are three to four times as necessary as
-random edges, whereas GNNExplainer is barely better than random and its explanations change with the training seed.
-\end{abstract}
+% =====================================================================
+\section{Problem and Objectives}
+\textbf{Problem.} Node classification models need labeled nodes, and labels cost expert time. On real graphs the nodes
+that \emph{can} be labeled are also not a random sample of the nodes the model is used on. In ogbn-products
+\cite{hu2020ogb} the labeled pool holds only the 8\% best-selling products while the test set is the 90\% long tail;
+in ogbn-arxiv labels come from papers up to 2017 and the test set from 2019 onward. We therefore study
+\emph{label-efficient learning under distribution shift}: how to reach high accuracy on the shifted test set with as
+few labels as possible.
 
-\begin{IEEEkeywords}
-active learning, semi-supervised learning, graph neural networks, label propagation, distribution shift,
-explainability, statistical evaluation
-\end{IEEEkeywords}
+\textbf{Motivation and context.} The intended users are teams that must label a graph by hand (product catalogues,
+citation indexes) and need to know which nodes to label, how much unlabeled data and propagation add, and whether
+model explanations can be trusted when labels are few.
+
+\textbf{Scope.} Two OGB graphs (ogbn-arxiv, 169K nodes; ogbn-products, 2.4M nodes); budgets of 0.5\% to 10\% of the
+label pool; eleven selection strategies plus random; pseudo-labeling and Correct \& Smooth (C\&S); five explanation
+methods. Out of scope: tuning models on validation labels (they would be extra, uncounted labels).
+
+\textbf{Objectives and success criteria} (fixed at the milestone):
+\begin{itemize}
+\item \textbf{O1 (RQ1)} Measure accuracy vs.\ budget. \emph{Success:} learning curves with paired seeds on both graphs.
+\item \textbf{O2 (RQ2, H1 primary)} Margin sampling has a higher area under the learning curve (AULC) than random.
+  \emph{Success:} paired test $p<0.05$, declared before the runs. \textbf{H2:} shift-aware margin beats margin.
+\item \textbf{O3 (RQ3, H3)} C\&S adds accuracy at every budget and overlaps with active learning.
+\item \textbf{O4 (RQ4, H4)} Gradient explanations are more faithful than GNNExplainer. \emph{Success:} necessity
+  above random edges with a significance test.
+\item \textbf{Validity gates:} Gate~1 compares our all-label models with the OGB leaderboard (target: within
+  about 1 point; a model that misses it is reported, and conclusions rest on paired comparisons that share the same
+  model); all integrity checks and automated tests must pass.
+\end{itemize}
 
 % =====================================================================
-\section{Introduction}
-Graph neural networks (GNNs) reach high accuracy on node classification when labels are plentiful
-\cite{kipf2017gcn,hamilton2017sage}. In practice, labels cost expert time, so two questions matter as much as peak
-accuracy: \emph{how many} labels are needed, and \emph{which} nodes should be labeled. Active learning chooses the
-nodes to label \cite{settles2009survey}; semi-supervised learning gets more out of the labels already bought
-\cite{lee2013pseudo,huang2021cs}. On real graphs both face a further difficulty: the nodes that can be labeled are
-often not representative of the nodes on which the model is used.
+\section{Background and Related Work}
+\textbf{Active learning.} Uncertainty sampling (entropy, margin) is the classical baseline \cite{settles2009survey};
+BALD uses model disagreement under dropout \cite{houlsby2011bald,gal2017deep}; core-set \cite{sener2018coreset} and
+BADGE \cite{ash2020badge} add diversity; TypiClust targets very small budgets \cite{hacohen2022typiclust}. On graphs,
+AGE mixes uncertainty with centrality and density \cite{cai2017age}. Lowell et al.\ show that active-learning gains
+are fragile across models \cite{lowell2019obstacles}. \textbf{Semi-supervised learning.} Pseudo-labeling
+\cite{lee2013pseudo}, class-balanced self-training \cite{zou2018cbst}, and Correct \& Smooth \cite{huang2021cs},
+a strong label-propagation post-processor on ogbn-products. \textbf{Explanations.} GNNExplainer
+\cite{ying2019gnnexplainer}, saliency \cite{simonyan2014saliency} and integrated gradients \cite{sundararajan2017ig};
+sanity checks \cite{adebayo2018sanity} show explanations must be tested against baselines.
+\textbf{Baselines we compare to:} random selection (the mandatory baseline for every strategy), published OGB
+accuracies for our models (Gate~1), and random edges for explanations.
+\textbf{Gap.} These methods are usually evaluated on random splits and one at a time. We test them together, on
+benchmark splits with a measured pool-to-test shift, with paired statistics, and we add a shift-aware variant.
 
-The Open Graph Benchmark (OGB) \cite{hu2020ogb} makes this concrete. In ogbn-products, the official split assigns the
-8\% best-selling products to training and the 90\% long tail to testing (Fig.~\ref{fig:split}), so a label budget can
-only be spent on popular products while accuracy is measured on rare ones. In ogbn-arxiv, labels come from papers
-published up to 2017 and the test set from 2019 onwards. We therefore frame the project as \emph{label-efficient
-learning under distribution shift} and ask four research questions:
-\begin{enumerate}
-  \item[\textbf{RQ1}] How does test accuracy grow with the number of labeled nodes?
-  \item[\textbf{RQ2}] Does active selection beat random selection, and do diversity-, graph-, budget- or shift-aware
-        strategies beat plain uncertainty sampling?
-  \item[\textbf{RQ3}] Do pseudo-labeling and label propagation add to active learning, or do they fix the same
-        errors?
-  \item[\textbf{RQ4}] Are GNN explanations faithful and stable, and does the label-selection strategy change them?
-\end{enumerate}
+% =====================================================================
+\section{Methodology and Design}
+\textbf{Formulation.} Graph $G=(V,E)$, features $X$, labels $y_v\in\{1..C\}$; $V$ = pool $P$ $\cup$ validation $\cup$
+test $T$. An audited oracle labels only $v\in P$ and never twice. From a random start set $L_0$ (shared by all
+strategies), strategy $\pi$ buys batches until budgets $b_1<\dots<b_T$; after each budget the model is retrained from
+scratch and tested on $T$. The primary score is the AULC on a log label axis,
+\begin{equation}
+\mathrm{AULC}(\pi)=\tfrac{1}{\log b_T-\log b_1}\textstyle\int_{\log b_1}^{\log b_T}\mathrm{acc}_\pi(b)\,d\log b,
+\end{equation}
+so every doubling of the budget counts equally; \emph{label savings} is how many times fewer labels a strategy needs
+to match random at a reference budget.
 
-At the milestone we stated four hypotheses, which this report tests:
-\textbf{H1} (primary, declared before the runs): margin sampling achieves a higher area under the learning curve than
-random selection at the same budgets; \textbf{H2}: shift-aware margin beats plain margin when pool and test differ;
-\textbf{H3}: Correct \& Smooth adds accuracy at every budget and overlaps with active learning; \textbf{H4}:
-gradient-based explanations are more faithful than GNNExplainer.
+\textbf{Model.} A SIGN-style network \cite{frasca2020sign}: an MLP (256 units) on $[X,\hat AX,\hat A^2X]$.
+\emph{Why:} it precomputes propagation once, so it trains like an MLP and fits 2.4M nodes on a laptop; a full GCN or
+GraphSAGE \cite{hamilton2017sage} would make hundreds of retrainings too slow. GraphSAGE and an MLP are kept as
+second/reference models; a 2-layer GCN \cite{kipf2017gcn} is used for explanations.
 
-\paragraph*{Contributions}
-(1)~A pipeline with eleven active-learning strategies plus random selection, class-balanced pseudo-labeling, Correct \& Smooth, five explanation
-methods and an audited label oracle (Fig.~\ref{fig:pipeline}), run on two OGB datasets. (2)~An evaluation protocol
-with paired designs, Holm correction, a power analysis, exact permutation tests and a pre-declared primary
-comparison, including an honest record of an interim look at the data. (3)~\emph{Shift-margin}, a margin strategy
-weighted by how much a pool node resembles the test distribution, and a diagnosis of when it helps and when it does
-not. (4)~Analyses beyond accuracy: what each strategy buys, whether its labels transfer to other models, robustness to
-label noise and architecture, and the stability of explanations against explicit controls. (5)~A suite of 144
-automated tests that guards these properties.
+\textbf{Strategies.} Random; entropy, margin, BALD; core-set, BADGE; degree, AGE; balanced entropy; TypiClust and
+\emph{switch} (TypiClust, then margin); and our \textbf{shift-margin}, which weights margin uncertainty by the odds that
+a node resembles the test set:
+\begin{equation}
+s(v)=(1-p_{v(1)}+p_{v(2)})\cdot\mathrm{clip}\!\left(\tfrac{q(v)}{1-q(v)},0.05,20\right),
+\end{equation}
+where $q(v)$ is a logistic regression on features separating pool from test (split membership is public).
 
-% ---------- Fig 1: pipeline
+\textbf{Pseudo-labels and C\&S.} Pseudo-labels are \emph{class-balanced}: each class gets at most $2\times$ its bought
+labels, filled with its most confident predictions. \emph{Why:} in a synthetic pilot, threshold pseudo-labels that were
+99.7\% correct still \emph{lowered} accuracy by 9 points because rare pool classes got none. C\&S \cite{huang2021cs}
+propagates residual errors and then smooths predictions, using bought labels only.
+
+\textbf{Explanations.} For the top-5 edges of each method: \emph{necessity} (prediction flips when removed) and
+\emph{sufficiency} (prediction kept when only they remain), under two protocols (delete edges; mask messages, which is
+what GNNExplainer optimises), against random edges and the node's own edges; stability is Jaccard overlap across
+training seeds, compared with chance.
+
+\textbf{Statistics.} All comparisons are paired by seed: paired gain, 95\% $t$-interval, Cohen's $d_z$, $t$-test and
+exact sign-flip permutation test, Holm correction across strategies \cite{holm1979}, Friedman ranks \cite{demsar2006},
+and a power analysis. One comparison (margin vs.\ random, AULC) was declared in advance and tested uncorrected.
+
+\textbf{Key trade-offs.} (i) No validation tuning keeps the label count honest but leaves models below the
+leaderboard; (ii) a fixed training recipe makes strategies comparable but is not optimal for each; (iii) budgets stop
+at 10\% of the pool because larger budgets (e.g.\ 5\% of all products nodes = 62\% of the pool) leave no real choice.
+
 \begin{figure*}[!t]
 \centering
-\begin{tikzpicture}[
-  font=\footnotesize,
-  box/.style={draw=accentblue, fill=accentlight, rounded corners=2pt, align=center, minimum height=0.95cm, text width=2.4cm, line width=0.6pt},
-  key/.style={draw=accentblue, fill=accentgold!55, rounded corners=2pt, align=center, minimum height=0.95cm, text width=2.4cm, line width=0.6pt},
-  res/.style={draw=cC, fill=cC!10, rounded corners=2pt, align=center, minimum height=0.95cm, text width=2.4cm, line width=0.6pt},
-  arr/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, color=accentblue},
-  node distance=0.55cm and 0.6cm]
-\node[box] (pool) {\textbf{Label pool} $P$\\ arxiv: 90,941 papers\\ products: 196,615};
-\node[key, right=of pool] (sel) {\textbf{Selection strategy}\\ random + 11 strategies\\ (Table~\ref{tab:strategies})};
-\node[box, right=of sel] (oracle) {\textbf{Audited oracle}\\ refuses non-pool and\\ repeat purchases};
-\node[box, right=of oracle] (lab) {\textbf{Labeled set} $L_t$\\ $|L_t| = b_t$};
-\node[key, right=of lab] (train) {\textbf{Train model}\\ SIGN-style network,\\ from scratch};
-\node[box, below=0.95cm of train] (pl) {\textbf{Pseudo-labels}\\ class-balanced,\\ capped per class};
-\node[box, below=0.95cm of lab] (cs) {\textbf{Correct \& Smooth}\\ label propagation\\ (bought labels only)};
-\node[res, below=0.95cm of oracle] (eval) {\textbf{Evaluation}\\ shifted test set $T$};
-\node[res, below=0.95cm of sel] (stats) {\textbf{Statistics}\\ paired seeds, Holm,\\ power, primary test};
-\node[res, below=0.95cm of pool] (expl) {\textbf{Explanations}\\ GNNExplainer, IG,\\ saliency, occlusion};
-\draw[arr] (pool) -- (sel);
-\draw[arr] (sel) -- node[above, font=\scriptsize]{query} (oracle);
-\draw[arr] (oracle) -- node[above, font=\scriptsize]{labels} (lab);
-\draw[arr] (lab) -- (train);
-\draw[arr] (train.north) -- ++(0,0.42) -| node[pos=0.25, above, font=\scriptsize]{model scores and embeddings: next round, until the final budget $b_T$} (sel.north);
-\draw[arr, dashed] (train.east) -- ++(0.32,0) |- (pl.east);
-\draw[arr, dashed] (pl.north) -- node[right, font=\scriptsize]{retrain} (train.south);
-\draw[arr] (pl.west) -- (cs.east);
-\draw[arr] (cs.west) -- (eval.east);
-\draw[arr] (eval.west) -- (stats.east);
-\draw[arr] (stats.west) -- (expl.east);
-\begin{scope}[on background layer]
-  \node[draw=accentblue!40, dashed, rounded corners=4pt, fit=(sel)(oracle)(lab)(train), inner sep=6pt, label={[font=\scriptsize\itshape, text=accentblue, anchor=north west]south west:active-learning loop}] {};
-\end{scope}
+\begin{tikzpicture}
+\begin{axis}[rep, name=a, width=0.5\textwidth, height=4.6cm, xmode=log, xtick={455,909,1819,4547,9094},
+ xticklabels={455,909,{1,819},{4,547},{9,094}}, xlabel={labeled nodes (log)}, ylabel={test accuracy (\%)}, ymin=50, ymax=72,
+ title={\small ogbn-arxiv (6 seeds)}, legend pos=north west, legend columns=2]
+\addplot[cE, thick, mark=*] coordinates {(455,52.85)(909,56.58)(1819,58.80)(4547,61.98)(9094,64.81)}; \addlegendentry{random}
+\addplot[cE, thick, dashed, mark=o] coordinates {(455,56.99)(909,60.76)(1819,62.76)(4547,65.44)(9094,68.29)}; \addlegendentry{random+C\&S}
+\addplot[umblue, thick, mark=square*] coordinates {(455,52.85)(909,57.23)(1819,60.54)(4547,64.29)(9094,66.42)}; \addlegendentry{margin}
+\addplot[cB, thick, mark=triangle*] coordinates {(455,52.85)(909,57.10)(1819,61.03)(4547,64.50)(9094,66.62)}; \addlegendentry{shift-margin}
+\addplot[cD, thick, mark=x] coordinates {(455,52.85)(909,51.59)(1819,51.68)(4547,54.82)(9094,60.47)}; \addlegendentry{degree}
+\addplot[black, densely dotted, thick, domain=455:9094, samples=2] {70.15}; \addlegendentry{all pool labels}
+\end{axis}
+\begin{axis}[rep, at={(a.east)}, anchor=west, xshift=1.1cm, width=0.5\textwidth, height=4.6cm, xmode=log, xtick={500,2000,5000,20000},
+ xticklabels={500,{2,000},{5,000},{20,000}}, xlabel={labeled nodes (log)}, ymin=52, ymax=76,
+ title={\small ogbn-products (3 seeds)}, legend pos=south east]
+\addplot[cE, thick, mark=*] coordinates {(500,53.88)(2000,61.05)(5000,64.81)(20000,69.41)}; \addlegendentry{random}
+\addplot[cE, thick, dashed, mark=o] coordinates {(500,58.50)(2000,65.83)(5000,69.05)(20000,73.73)}; \addlegendentry{random+C\&S}
+\addplot[umblue, thick, mark=square*] coordinates {(500,53.88)(2000,62.58)(5000,67.75)(20000,72.97)}; \addlegendentry{margin}
+\addplot[umblue, thick, dashdotted, mark=square] coordinates {(500,54.16)(2000,62.90)(5000,68.54)(20000,73.86)}; \addlegendentry{margin+pseudo}
+\addplot[cB, thick, mark=triangle*] coordinates {(500,53.88)(2000,57.76)(5000,65.40)(20000,72.82)}; \addlegendentry{shift-margin}
+\addplot[black, densely dotted, thick, domain=500:20000, samples=2] {74.47}; \addlegendentry{all pool labels}
+\end{axis}
 \end{tikzpicture}
-\caption{Pipeline. A selection strategy buys labels from the pool through an audited oracle, and the model is
-retrained from scratch after every purchase. Pseudo-labels and Correct \& Smooth extend the bought labels; evaluation
-is on the shifted test set; explanations are computed for models trained on each strategy's labels.}
-\label{fig:pipeline}
+\caption{RQ1: learning curves (mean over seeds). Margin pulls ahead of random from the second budget on both graphs.
+Margin + pseudo-labels on products reaches 73.86\% with 10\% of the pool, within 0.6 points of training on all 196,615
+pool labels.}
+\label{fig:curves}
 \end{figure*}
 
 % =====================================================================
-\section{Related Work}
-\paragraph*{Active learning} Uncertainty sampling (entropy, margin) is the classical baseline
-\cite{settles2009survey}; BALD scores model disagreement under MC-dropout \cite{houlsby2011bald,gal2017deep}. Batch
-methods add diversity: core-set selection covers the embedding space \cite{sener2018coreset}, BADGE samples diverse
-gradient embeddings \cite{ash2020badge}, and Cluster-Margin spreads uncertain samples across clusters
-\cite{citovsky2021cluster}. Hacohen et al.\ show that at very small budgets \emph{typical} samples beat uncertain ones
-\cite{hacohen2022typiclust}. Lowell et al.\ warn that active-learning gains are fragile and model-specific
-\cite{lowell2019obstacles}, which motivates our transfer and robustness analyses.
-
-\paragraph*{Active learning on graphs} AGE combines uncertainty with node centrality and embedding density
-\cite{cai2017age}; FeatProp selects on propagated features \cite{wu2019featprop}. Graph structure also offers
-model-free heuristics such as degree, which we include as a baseline.
-
-\paragraph*{Semi-supervised learning and propagation} Pseudo-labeling retrains on confident predictions
-\cite{lee2013pseudo}; class-balanced self-training controls the class mix of pseudo-labels \cite{zou2018cbst}.
-Label propagation \cite{zhou2004consistency} and its modern form, Correct \& Smooth \cite{huang2021cs}, post-process
-any base model and rank highly on ogbn-products.
-
-\paragraph*{Explaining GNNs} GNNExplainer learns soft edge masks \cite{ying2019gnnexplainer}; gradient methods
-include saliency \cite{simonyan2014saliency} and integrated gradients \cite{sundararajan2017ig}. Sanity checks
-\cite{adebayo2018sanity} and benchmark studies \cite{agarwal2023evaluating} show that explanations must be tested
-against baselines rather than assumed faithful.
-
-\paragraph*{Evaluation methodology} Comparisons of learning algorithms should be paired and corrected for multiple
-testing \cite{demsar2006,holm1979}, and run-to-run variance in deep learning is large enough to change conclusions
-\cite{bouthillier2021variance}. Our protocol follows these recommendations.
-
-% =====================================================================
-\section{Problem Formulation}
-Let $G=(V,E)$ be a graph with node features $X\in\mathbb{R}^{|V|\times d}$ and labels $y_v\in\{1,\dots,C\}$. The
-vertex set is split into a label pool $P$, a validation set and a test set $T$. Labels can be obtained only for
-$v\in P$, through an oracle $\mathcal{O}$ that refuses nodes outside $P$ and repeat queries. Starting from a random set
-$L_0\subset P$ of size $b_1$, a strategy $\pi$ chooses batches $S_t\subset P\setminus L_{t-1}$ and sets
-$L_t=L_{t-1}\cup S_t$ until the budgets $b_1<\dots<b_T$ are reached. After each budget a model $f_{L_t}$ is trained
-on $L_t$ (plus pseudo-labels, if used) and evaluated on $T$.
-
-We summarise a learning curve by its normalised area on a logarithmic label axis,
-\begin{equation}
-\mathrm{AULC}(\pi)=\frac{1}{\log b_T-\log b_1}\int_{\log b_1}^{\log b_T}\mathrm{acc}_\pi(b)\,d\log b ,
-\label{eq:aulc}
-\end{equation}
-computed with the trapezoidal rule. The log axis weights every doubling of the budget equally, whereas a linear axis
-would let the largest interval dominate. We also report the \emph{label-savings factor}: the reference budget divided
-by the (log-interpolated) number of labels a strategy needs to reach random selection's accuracy at that budget.
-
-% ---------- Fig 2: split
-\begin{figure}[!t]
+\section{Implementation and Work Completed}
+\begin{figure}[t]
 \centering
-\begin{tikzpicture}[font=\scriptsize]
-  \def\W{8.3}
-  \fill[accentblue] (0,0) rectangle (0.08*\W,0.55);
-  \fill[accentgold] (0.08*\W,0) rectangle (0.10*\W,0.55);
-  \fill[cE!35] (0.10*\W,0) rectangle (\W,0.55);
-  \draw[accentblue] (0,0) rectangle (\W,0.55);
-  \node[text=white, font=\scriptsize\bfseries] at (0.04*\W,0.275) {8\%};
-  \node at (0.55*\W,0.275) {\textbf{test set $T$: 90\% (2,213,091 long-tail products)}};
-  \draw[cB, thick] (0.09*\W,0.55) -- (0.09*\W,0.85) node[above, text=cB]{validation 2\%};
-  \node[align=center, text=cD, anchor=south] at (0.60*\W,0.68) {labels may only be bought in $P$, accuracy is measured on $T$:\\few labels \emph{and} distribution shift};
-  \draw[decorate, decoration={brace, mirror, amplitude=4pt}, accentblue, thick] (0,-0.08) -- (0.08*\W,-0.08);
-  \node[anchor=north west, text=accentblue, align=left] at (0,-0.22) {label pool $P$: 196,615 best-selling products};
-  \draw[-{Stealth}, thick, accentblue] (0,-0.78) -- node[below]{sales rank (popularity decreases from left to right)} (\W,-0.78);
+\begin{tikzpicture}[font=\scriptsize, node distance=0.18cm,
+  b/.style={draw=umblue, fill=umlight, rounded corners=1.5pt, align=center, inner sep=2pt, minimum height=0.62cm, text width=1.25cm},
+  k/.style={b, fill=ummaize!60}, a/.style={-{Stealth[length=1.5mm]}, umblue, thick}]
+\node[b] (p) {Label pool};
+\node[k, right=of p] (s) {Strategy\\(11 + random)};
+\node[b, right=of s] (o) {Audited\\oracle};
+\node[k, right=of o] (t) {Train\\from scratch};
+\node[b, below=0.35cm of t] (pl) {Pseudo-labels};
+\node[b, left=of pl] (cs) {Correct \& Smooth};
+\node[b, left=of cs] (ev) {Test on shifted $T$};
+\node[b, left=of ev] (st) {Paired stats, explanations};
+\draw[a] (p)--(s); \draw[a] (s)--(o); \draw[a] (o)--(t); \draw[a] (t)--(pl); \draw[a] (pl)--(cs); \draw[a] (cs)--(ev); \draw[a] (ev)--(st);
+\draw[a] (t.north) -- ++(0,0.22) -| node[pos=0.25,above,font=\tiny]{next round: scores, embeddings} (s.north);
 \end{tikzpicture}
-\caption{The ogbn-products split by sales rank \cite{hu2020ogb}. The label pool contains only popular products.}
-\label{fig:split}
+\caption{Pipeline. Labels are bought in rounds; the model is retrained after every purchase.}
+\label{fig:pipe}
 \end{figure}
 
-% =====================================================================
-\section{Methods}
-\subsection{Models}
-The main model is a SIGN-style network \cite{frasca2020sign}: an MLP (256 hidden units) applied to the concatenation
-$[X,\ \hat{A}X,\ \hat{A}^2X]$ with $\hat{A}=D^{-1/2}(A+I)D^{-1/2}$. It precomputes neighbourhood aggregation and so
-scales to millions of nodes. A two-layer GraphSAGE with neighbour sampling \cite{hamilton2017sage} and a plain MLP
-serve as second and third models. Models are retrained from scratch after every purchase with a fixed recipe. No
-validation labels are used for tuning or early stopping, so validation never adds hidden labels to the budget.
+\textbf{What was built.} A Python package (PyTorch, PyTorch Geometric) of 13 modules: data loading and caching, SIGN
+features, all strategies with an audited oracle, training, pseudo-labels, C\&S, explanations, statistics, diagnostics
+(what each strategy buys, label transfer, robustness, calibration), and automatic report and LaTeX tables
+(Fig.~\ref{fig:pipe}). \textbf{144 automated tests} guard it: unit tests, end-to-end tests (a strategy that tries to buy
+test labels is stopped; retraining from saved labels reproduces logged accuracies), Monte Carlo tests of the
+statistics (interval coverage, family-wise error) and mutation tests that re-insert earlier bugs.
 
-\subsection{Selection strategies}
-Table~\ref{tab:strategies} lists the strategies. With predicted class probabilities $p_v$, entropy selects
-$\arg\max_v -\sum_c p_{vc}\log p_{vc}$ and margin selects $\arg\min_v (p_{v(1)}-p_{v(2)})$, the gap between the two
-most likely classes. BALD scores the mutual information between the prediction and the model parameters, estimated
-with $K$ dropout samples:
-\begin{equation}
-\mathrm{BALD}(v)=H\Big[\tfrac{1}{K}\textstyle\sum_k p_v^{(k)}\Big]-\tfrac{1}{K}\textstyle\sum_k H\big[p_v^{(k)}\big].
-\end{equation}
-Core-set greedily adds the candidate farthest from the labeled set in embedding space. TypiClust buys the most
-typical node of the clusters with the fewest labels; \emph{switch} uses TypiClust while there are fewer than ten
-labels per class and margin afterwards. \emph{Shift-margin}, our shift-aware variant, weights margin uncertainty by
-the odds that a pool node resembles the test distribution:
-\begin{equation}
-s(v)=\big(1-p_{v(1)}+p_{v(2)}\big)\cdot\mathrm{clip}\Big(\tfrac{q(v)}{1-q(v)},\,0.05,\,20\Big),
-\label{eq:shift}
-\end{equation}
-where $q(v)$ is the output of a logistic regression trained on features alone to separate pool nodes from test nodes.
-Split membership is public, so no label is used.
+\textbf{What was run.} ogbn-arxiv: random and 10 strategies, each with and without pseudo-labels (BADGE without
+only), i.e.\ 21 variants $\times$ 6 seeds $\times$ 5 budgets (630 runs; the 11th strategy, switch, was a separate study) on a 10-core laptop CPU (about 1.4\,h of training and selection time), plus extra studies (GraphSAGE as selector, switch, label
+transfer, robustness, pseudo-label grid, explanations of 2,244 predictions). ogbn-products: random, margin,
+shift-margin $\times$ with/without pseudo-labels $\times$ 3 seeds $\times$ 4 budgets (72 runs) on a workstation GPU.
+The arxiv grid was re-run on a second machine (Windows laptop).
 
-\begin{table}[!t]
-\centering\footnotesize
-\caption{Selection strategies}
-\label{tab:strategies}
-\rowcolors{2}{accentlight}{white}
-\begin{tabular}{@{}p{0.25\columnwidth}p{0.69\columnwidth}@{}}
-\toprule
-\textbf{Family} & \textbf{Strategies (selection criterion)} \\
-\midrule
-Baseline & random \\
-Uncertainty & entropy; margin; BALD \cite{gal2017deep} \\
-Diversity & core-set \cite{sener2018coreset}; BADGE \cite{ash2020badge} \\
-Graph structure & degree; AGE \cite{cai2017age} \\
-Class balance & balanced entropy (round robin over predicted classes) \\
-Budget-aware & TypiClust \cite{hacohen2022typiclust}; switch (TypiClust, then margin) \\
-Shift-aware & shift-margin, Eq.~(\ref{eq:shift}) (ours) \\
-\bottomrule
-\end{tabular}
-\end{table}
+\textbf{Obstacles and how we solved them.}
+\begin{itemize}
+\item \emph{Out of memory:} the OGB graph was reloaded at every step (MemoryError) $\to$ one shared cache, int32 edge
+  indices, a regression test. ogbn-products still needed $\sim$10\,GB free RAM $\to$ it runs in a separate process,
+  with a RAM check, on a GPU.
+\item \emph{Silent analysis bugs found in review:} the pseudo-label grid produced identical rows in balanced mode;
+  the analysis crashed when a strategy missed the largest budget; a checklist counted a pilot dataset as OGB. All fixed
+  with tests.
+\item \emph{Optional stopping:} at the milestone the primary test was inconclusive (3 seeds, $p=0.059$) and 3 seeds
+  were added. We record this interim look and report $p$-values adjusted for two looks.
+\item \emph{Platform issues:} an OpenMP clash crashed the kernel on macOS; Colab's Drive mount failed; results differ
+  by up to $\sim$1 point across machines. Each run logs a configuration hash and the environment.
+\end{itemize}
 
-\subsection{Semi-supervised components}
-\paragraph*{Pseudo-labeling} After training, predictions on unlabeled pool nodes become pseudo-labels, capped per
-class at $r$ times that class's number of bought labels ($r=2$), and the model is retrained on both. The
-\emph{class-balanced} default \cite{zou2018cbst} fills each class's cap with that class's most confident predictions;
-the \emph{threshold} variant keeps only predictions with confidence at least $\tau$. In our pilot on a synthetic
-shifted graph, thresholded pseudo-labels that were 99.7\% correct still \emph{lowered} accuracy by 9 points, because
-classes that are rare in the pool received none; class balancing prevents this by construction.
-
-\paragraph*{Correct \& Smooth} Following \cite{huang2021cs}, with base predictions $Z$, the residuals
-$E_L=Y_L-Z_L$ on bought labels are propagated with $E\leftarrow(1-\alpha_1)E_0+\alpha_1 SE$ and added back
-(autoscaled); the result, with bought labels clamped, is smoothed with $H\leftarrow(1-\alpha_2)H_0+\alpha_2 SH$, where
-$S=D^{-1/2}AD^{-1/2}$. Only bought labels are used, and $\alpha_1=\alpha_2=0.8$ are fixed rather than tuned.
-
-\subsection{Explanations}
-A two-layer GCN \cite{kipf2017gcn} trained on each strategy's labels is explained with GNNExplainer
-\cite{ying2019gnnexplainer} (edge mask), saliency \cite{simonyan2014saliency} and integrated gradients (IG)
-\cite{sundararajan2017ig} with respect to edge weights $w$,
-\begin{equation}
-\mathrm{IG}_e=\int_0^1\frac{\partial f_c(x,\alpha\mathbf{1})}{\partial w_e}\,d\alpha ,
-\end{equation}
-where $f_c$ is the logit of the predicted class. For the top-5 edges of each method we measure \emph{necessity} (the
-prediction changes when they are removed) and \emph{sufficiency} (the prediction survives when only they remain),
-against three references: random edges, the edges incident to the node, and leave-one-edge-out \emph{occlusion}.
-Each metric is computed under two protocols: deleting edges (degrees renormalised) and masking their messages, which
-is what GNNExplainer optimises. Stability is the Jaccard overlap of top-5 edge sets between training seeds and
-between budgets, read against two controls: the same model explained twice, and an untrained model
-\cite{adebayo2018sanity}.
+\textbf{Reproducibility.} Code, notebooks (with all outputs), raw results and this report's LaTeX source are in the
+public repository on the title page. \texttt{make install \&\& make test} runs the 144 tests (also run by continuous
+integration on every push). The final-run notebook re-creates every number and figure in this report;
+\texttt{make arxiv}, \texttt{make products} and \texttt{make analyze} run the core grids and statistics from the
+command line. Seeds, budgets and the pre-declared primary comparison are stored in \texttt{preregistration.json};
+hardware and library versions in \texttt{environment.json}; each result row carries a configuration hash, so any
+table entry can be traced to the run that produced it.
 
 % =====================================================================
-\section{Experimental Setup}
-\subsection{Datasets}
-Table~\ref{tab:data} profiles both datasets as we measured them. In both, the pool and the test set differ: a
-linear classifier separates them from features with an AUC of about 0.8 (0.5 would mean indistinguishable), and their
-class distributions differ (total variation 0.35 and 0.16). The two shifts differ in kind. In ogbn-arxiv every class
-occurs in the pool and test nodes have \emph{higher} degree than pool nodes. In ogbn-products the pool nodes are hubs
-(median degree 113 versus 21), and five classes never occur in the pool, which caps any method's test accuracy at
-98.4\%.
+\section{Results and Evaluation}
+\textbf{Experimental setting} (Table~\ref{tab:data}). Budgets: arxiv 455/909/1,819/4,547/9,094; products
+500/2,000/5,000/20,000. Seeds: 6 (arxiv), 3 (products); all strategies share the start set and seeds.
+\textbf{Hyper-parameters and why we chose them.} Nothing was tuned on validation labels, because every validation
+label is a label the budget did not pay for. Each value was fixed before any run, for a stated reason:
+\emph{2 hops} ($[X,\hat AX,\hat A^2X]$): the same receptive field as the 2-layer GCN/GraphSAGE baselines;
+\emph{256 hidden units, 2 layers}: in line with the OGB reference MLP/GNN models, and small enough to retrain more
+than 700 times; \emph{dropout 0.3}: moderate regularisation, since budgets start at only 455--500 labels;
+\emph{Adam, lr $10^{-3}$, weight decay $10^{-4}$}: widely used stable defaults that need no per-budget schedule;
+\emph{50 epochs, at least 500 optimizer steps}: a fixed schedule instead of early stopping, which would need validation labels; the step floor keeps small budgets from being under-trained. \emph{C\&S} $\alpha=0.8$
+follows \cite{huang2021cs}; the \emph{pseudo-label cap} of $2\times$ the bought labels per class stops majority classes
+from swamping rare ones (other caps were explored only as an analysis grid). The fixed recipe keeps strategies
+comparable, at the cost of not being optimal for each one. \textbf{Baselines:} random selection; published OGB numbers
+(Gate~1); random edges. \textbf{Metrics:} test accuracy, AULC, label savings, paired gain with 95\% CI, $t$-test and
+exact test, Holm-corrected $p$; for explanations, necessity, sufficiency and Jaccard stability.
 
-\begin{table}[!t]
-\centering\footnotesize
-\caption{Datasets and measured pool-to-test shift}
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{Datasets, class distribution and measured pool-to-test shift}
 \label{tab:data}
-\rowcolors{2}{accentlight}{white}
+\rowcolors{2}{umlight}{white}
 \begin{tabular}{@{}lrr@{}}
 \toprule
-& \textbf{ogbn-arxiv} & \textbf{ogbn-products} \\
+& \textbf{ogbn-arxiv} & \textbf{ogbn-products}\\
 \midrule
-Nodes & 169,343 & 2,449,029 \\
-Edges (undirected) & 1,157,799 & 61,859,140 \\
-Classes & 40 & 47 \\
-Label pool $P$ & 90,941 (53.7\%) & 196,615 (8.0\%) \\
-Test set $T$ & 48,603 & 2,213,091 \\
-Split criterion & publication year & sales rank \\
-Edge homophily & 0.65 & 0.81 \\
-Class-prior shift (total variation) & 0.35 & 0.16 \\
-Pool-vs-test domain AUC & 0.80 & 0.78 \\
-Median degree, pool / test & 5 / 9 & 113 / 21 \\
-Classes absent from pool & 0 & 5 \\
+Nodes / classes & 169,343/40 & 2,449,029/47\\
+Pool / test nodes & 90,941/48,603 & 196,615/2.21\,M\\
+Largest class in pool & 17.9\% & 30.8\%\\
+Classes absent from pool & 0 & 5 (max 98.4\%)\\
+Class-prior shift (TV) & 0.35 & 0.16\\
+Pool/test domain AUC & 0.80 & 0.78\\
+Median degree pool/test & 5 / 9 & 113 / 21\\
+Edge homophily & 0.65 & 0.81\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Protocol}
-\paragraph*{Budgets} ogbn-arxiv: 455, 909, 1,819, 4,547 and 9,094 labels (0.5\% to 10\% of the pool), eleven
-strategies, each with and without pseudo-labels, six seeds (630 runs). ogbn-products: 500, 2,000, 5,000 and 20,000
-labels (up to 10.2\% of the pool), random, margin and shift-margin with and without pseudo-labels, three seeds (72
-runs). Larger budgets would leave strategies little to choose from: budgets defined as 5\% or 8\% of all
-ogbn-products nodes would consume 62\% and 99.6\% of the pool.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[rep, width=\columnwidth, height=3.6cm, ybar, bar width=2.2pt, ymin=0, ymax=24, xmin=0.3, xmax=40.7,
+ xtick={1,5,10,15,20,25,30,35,40}, xlabel={arxiv classes, sorted by test-set share}, ylabel={share of test nodes (\%)},
+ enlarge x limits=false]
+\addplot[fill=umblue, draw=umblue] coordinates {(1,22.1)(2,21.6)(3,9.5)(4,5.9)(5,4.3)(6,3.8)(7,3.0)(8,2.9)(9,2.6)(10,2.6)
+(11,2.1)(12,1.8)(13,1.7)(14,1.5)(15,1.3)(16,1.3)(17,1.3)(18,1.3)(19,1.0)(20,1.0)(21,0.9)(22,0.8)(23,0.7)(24,0.6)(25,0.6)
+(26,0.5)(27,0.5)(28,0.4)(29,0.4)(30,0.4)(31,0.4)(32,0.3)(33,0.2)(34,0.2)(35,0.2)(36,0.1)(37,0.1)(38,0.1)(39,0.1)(40,0.0)};
+\end{axis}
+\end{tikzpicture}
+\caption{Class distribution of the ogbn-arxiv test set (48,603 papers, 40 classes): two classes hold 44\% of the
+nodes, and 15 classes hold less than 0.5\% each.}
+\label{fig:classdist}
+\end{figure}
 
-\paragraph*{Pairing} Within a seed every strategy starts from the same random set $L_0$ and uses the same training
-seeds, and random selection buys the same nodes with and without pseudo-labels, so all comparisons are paired.
-
-\paragraph*{Integrity checks} Run automatically on every result file: purchased labels equal the budget; all
-strategies are identical at the first budget; every cell has the same number of seeds; there are no duplicate rows;
-each analysis uses one training configuration; the largest budget leaves room for selection. All eight checks passed
-on both datasets.
-
-\subsection{Statistical analysis}
-For each strategy and budget we compute the paired gain over random, its 95\% $t$-interval, Cohen's $d_z$, a paired
-$t$-test and an exact sign-flip permutation test, with Holm correction \cite{holm1979} across strategies at that
-budget. With $n$ seeds an exact test cannot give $p<2/2^n$ (0.031 for six seeds, 0.25 for three). A power analysis
-reports the smallest gain detectable at 80\% power. Strategies are also ranked across all (seed, budget) blocks with a
-Friedman test \cite{demsar2006}.
-
-\paragraph*{Primary comparison and interim look} To keep power, one comparison was declared before the first
-ogbn-arxiv run and is tested without correction: \emph{margin versus random, AULC} (H1). The milestone reported this
-comparison after three seeds ($+0.91$ points, $p=0.059$). Because that result was inconclusive, three further seeds
-were added. Adding data after looking at a $p$-value inflates the false-positive rate, so we also report $p$-values
-Bonferroni-adjusted for the two looks. On ogbn-products the same comparison was declared before any product result
-existed and was looked at once.
-
-\subsection{Gate 1: sanity of the models}
-Before the label-budget experiments, every model was trained on all pool labels and compared with the published OGB
-test accuracy (Table~\ref{tab:gate}). The MLP reproduces the published number on both datasets. SIGN has no official
-ogbn-arxiv entry but comes within 1.6 points of the published GCN. Two models fall short. Our GraphSAGE reaches
-69.16\% on ogbn-arxiv against 71.49\%; it is used only as a secondary model, and the stronger configuration shown was
-chosen after the lighter one (68.48\%) had failed, i.e.\ post hoc. Our SIGN reaches 74.47\% on ogbn-products against
-80.52\%: it uses two hops, a fixed 30-epoch recipe and no tuning, whereas the published model is larger and tuned on
-validation labels, which our budget rules exclude. Absolute accuracies on ogbn-products therefore understate a tuned
-model; the paired comparisons between strategies are not affected by this, because every strategy uses the same
-model.
-
-\begin{table}[!t]
-\centering\footnotesize
-\caption{Gate 1: models trained on all pool labels versus published OGB test accuracy}
-\label{tab:gate}
-\rowcolors{2}{accentlight}{white}
-\begin{tabular}{@{}llrrl@{}}
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{Per-class-group test accuracy (\%) on ogbn-arxiv at 9,094 labels (seed 0), by class size.}
+\label{tab:perclass}
+\rowcolors{2}{umlight}{white}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-\textbf{Dataset} & \textbf{Model} & \textbf{Published} & \textbf{Ours} & \\
+Class group & \# & Test share & random & margin & shift-m.\\
 \midrule
-ogbn-arxiv & MLP & 55.50\% & 55.93\% & \pass \\
-ogbn-arxiv & SIGN & {\scriptsize(GCN)} 71.74\% & 70.15\% & -- \\
-ogbn-arxiv & GraphSAGE & 71.49\% & 69.16\% & \fail \\
-ogbn-products & MLP & 61.06\% & 61.27\% & \pass \\
-ogbn-products & SIGN & 80.52\% & 74.47\% & \fail \\
+3 largest & 3 & 53.2\% & 75.5 & 76.6 & 77.2\\
+Middle ($\ge$0.5\%) & 22 & 42.9\% & 55.9 & 57.8 & 57.5\\
+Tail ($<$0.5\%) & 15 & 3.9\% & 29.1 & 30.5 & 28.0\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Implementation}
-The pipeline is written in Python with PyTorch and PyTorch Geometric and runs end to end from one notebook, which also
-writes every table in this report from the result files. The ogbn-arxiv grid ran on a 10-core laptop CPU in 2.5 hours;
-the ogbn-products study ran on a workstation GPU in 13 minutes. 144 automated tests passed before every run. They
-include unit tests; white-box tests of invariants (e.g.\ the completeness axiom of IG); end-to-end tests (a strategy
-that tries to buy test labels is stopped; retraining from saved labels reproduces logged accuracies); Monte Carlo
-tests of the statistics (interval coverage, family-wise error control); and mutation tests that reintroduce earlier
-bugs to show the checks catch them.
+\textbf{Class distribution} (Fig.~\ref{fig:classdist}, Tables~\ref{tab:data} and~\ref{tab:perclass}). Both graphs are
+strongly imbalanced. On arxiv, margin's gain comes mostly from the middle classes (better than random on 16 of 22),
+while the 15 tail classes stay below 31\% for every strategy: no strategy fixes the rarest classes.
 
-% =====================================================================
-\section{Results}
-\subsection{RQ1: accuracy versus label budget}
-Figs.~\ref{fig:curves-arxiv} and \ref{fig:curves-products} show the learning curves. With random selection,
-ogbn-arxiv accuracy rises from 52.8\% at 455 labels to 64.8\% at 9,094 labels, and half of that gain is reached at
-1,819 labels. ogbn-products rises from 53.9\% at 500 labels to 69.4\% at 20,000, with 70\% of the gain reached at
-5,000. At 10\% of the pool, random selection is still 5.3 points (arxiv) and 5.1 points (products) below the same
-model trained on the whole pool. Margin sampling with pseudo-labels closes most of that gap on ogbn-products: at
-20,000 labels it reaches 73.9\%, within 0.6 points of SIGN trained on all 196,615 pool labels. Power-law fits project
-random selection on ogbn-arxiv to 68.7\% (bootstrap interval \ci{67.0}{69.4}) at 40\% of the pool; with five budgets
-the asymptote itself is poorly identified, so we treat such projections as indicative.
+\textbf{Gate 1.} The MLP matches the leaderboard on both graphs (arxiv 55.93\% vs.\ 55.50\%; products 61.27\% vs.\
+61.06\%). Two models fall short: GraphSAGE on arxiv (69.16\% vs.\ 71.49\%) and SIGN on products (74.47\% vs.\
+80.52\%), because they are untuned; paired comparisons are unaffected because every strategy uses the same model.
 
-\begin{figure}[!t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[report, width=\columnwidth, height=5.9cm, xmode=log, xtick={455,909,1819,4547,9094},
-  xticklabels={455,909,{1,819},{4,547},{9,094}}, xlabel={labeled nodes (log scale)}, ylabel={test accuracy (\%)},
-  ymin=50, ymax=71.5, legend style={at={(0.5,-0.27)}, anchor=north}, legend columns=4]
-\addplot[cE, thick, mark=*] coordinates {(455,52.85)(909,56.58)(1819,58.80)(4547,61.98)(9094,64.81)};
-\addlegendentry{random}
-\addplot[cE, thick, dashed, mark=o] coordinates {(455,56.99)(909,60.76)(1819,62.76)(4547,65.44)(9094,68.29)};
-\addlegendentry{random + C\&S}
-\addplot[cA, thick, mark=square*] coordinates {(455,52.85)(909,57.23)(1819,60.54)(4547,64.29)(9094,66.42)};
-\addlegendentry{margin}
-\addplot[cB, thick, mark=triangle*] coordinates {(455,52.85)(909,57.10)(1819,61.03)(4547,64.50)(9094,66.62)};
-\addlegendentry{shift-margin}
-\addplot[cC, thick, mark=diamond*] coordinates {(455,52.85)(909,56.72)(1819,60.41)(4547,63.74)(9094,66.55)};
-\addlegendentry{BADGE}
-\addplot[cF, thick, mark=pentagon*] coordinates {(455,52.85)(909,55.53)(1819,57.43)(4547,61.75)(9094,64.74)};
-\addlegendentry{TypiClust}
-\addplot[cD, thick, mark=x] coordinates {(455,52.85)(909,51.59)(1819,51.68)(4547,54.82)(9094,60.47)};
-\addlegendentry{degree}
-\addplot[black, densely dotted, thick, domain=455:9094, samples=2] {70.15};
-\addlegendentry{all 90,941 labels}
-\end{axis}
-\end{tikzpicture}
-\caption{Learning curves on ogbn-arxiv (mean over six seeds; all strategies share the 455-label starting set).
-Dashed: random selection followed by Correct \& Smooth. Dotted: the same model trained on the whole pool.}
-\label{fig:curves-arxiv}
-\end{figure}
 
-\begin{figure}[!t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[report, width=\columnwidth, height=5.6cm, xmode=log, xtick={500,2000,5000,20000},
-  xticklabels={500,{2,000},{5,000},{20,000}}, xlabel={labeled nodes (log scale)}, ylabel={test accuracy (\%)},
-  ymin=52, ymax=76, legend style={at={(0.5,-0.27)}, anchor=north}, legend columns=3]
-\addplot[cE, thick, mark=*] coordinates {(500,53.88)(2000,61.05)(5000,64.81)(20000,69.41)};
-\addlegendentry{random}
-\addplot[cE, thick, dashed, mark=o] coordinates {(500,58.50)(2000,65.83)(5000,69.05)(20000,73.73)};
-\addlegendentry{random + C\&S}
-\addplot[cA, thick, mark=square*] coordinates {(500,53.88)(2000,62.58)(5000,67.75)(20000,72.97)};
-\addlegendentry{margin}
-\addplot[cA, thick, dashdotted, mark=square] coordinates {(500,54.16)(2000,62.90)(5000,68.54)(20000,73.86)};
-\addlegendentry{margin + pseudo-labels}
-\addplot[cB, thick, mark=triangle*] coordinates {(500,53.88)(2000,57.76)(5000,65.40)(20000,72.82)};
-\addlegendentry{shift-margin}
-\addplot[black, densely dotted, thick, domain=500:20000, samples=2] {74.47};
-\addlegendentry{all 196,615 labels}
-\end{axis}
-\end{tikzpicture}
-\caption{Learning curves on ogbn-products (mean over three seeds). Shift-margin falls behind random at 2,000 labels
-before catching up with margin at 20,000.}
-\label{fig:curves-products}
-\end{figure}
 
-\subsection{RQ2: active selection versus random}
-\paragraph*{Primary comparison (H1)} On ogbn-arxiv, margin sampling improved the AULC by $+1.42$ points over random
-(95\% CI \ci{0.95}{1.90}, $d_z=3.14$, six seeds). The paired $t$-test gives $p=0.0006$ ($0.0012$ after adjusting for
-the interim look) and the exact permutation test $p=0.031$, the smallest value possible with six seeds ($0.062$ after
-adjustment). Margin beat random in all six seeds, by 0.88 to 1.95 points. On ogbn-products the gain was $+2.06$ points
-(CI \ci{1.69}{2.43}, $d_z=13.8$, $t$-test $p=0.0018$) and was positive in all three seeds; with three seeds the exact
-test cannot go below $p=0.25$. H1 is therefore supported on both datasets by the parametric test, and on ogbn-arxiv
-also by the exact test before adjustment. Rerunning the ogbn-arxiv grid on a second machine (a Windows laptop) gave
-$+1.39$ points (CI \ci{0.87}{1.92}), so the result does not depend on the platform's floating-point behaviour.
-
-\begin{table}[!t]
-\centering\footnotesize
-\caption{Area under the learning curve (AULC, log axis, \%) and label savings at the reference budget
-(arxiv 4,547; products 5,000). PL: with pseudo-labels.}
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{RQ2: AULC (\%) and label savings vs.\ random (reference budget arxiv 4,547; products 5,000); selected runs, all 21 arxiv variants are in the repository. PL = pseudo-labels; shift-m. = shift-margin.}
 \label{tab:aulc}
-\rowcolors{2}{accentlight}{white}
-\begin{tabular}{@{}lrrlrr@{}}
+\rowcolors{2}{umlight}{white}
+\begin{tabular}{@{}lrr|lrr@{}}
 \toprule
-\multicolumn{3}{c}{\textbf{ogbn-arxiv} (6 seeds)} & \multicolumn{3}{c}{\textbf{ogbn-products} (3 seeds)} \\
-\cmidrule(r){1-3}\cmidrule(l){4-6}
-\textbf{Run} & \textbf{AULC} & \textbf{Sav.} & \textbf{Run} & \textbf{AULC} & \textbf{Sav.} \\
+\multicolumn{3}{c|}{\textbf{arxiv} (6 seeds)} & \multicolumn{3}{c}{\textbf{products} (3 seeds)}\\
+Run & AULC & Sav. & Run & AULC & Sav.\\
 \midrule
-shift-margin+PL & 60.95 & 2.01 & margin+PL & 65.08 & 1.83 \\
-shift-margin & 60.75 & 1.94 & margin & 64.51 & 1.68 \\
-margin+PL & 60.70 & 1.84 & random+PL & 63.02 & 1.12 \\
-margin & 60.57 & 1.76 & shift-margin+PL & 62.51 & 1.13 \\
-BADGE & 60.29 & 1.62 & random & 62.45 & 1.00 \\
-BALD & 60.11 & 1.60 & shift-margin & 62.25 & 1.07 \\
-bal.\ entropy & 59.99 & 1.51 & & & \\
-entropy & 59.85 & 1.45 & & & \\
-random & 59.15 & 1.00 & & & \\
-core-set & 58.91 & 1.12 & & & \\
-TypiClust & 58.47 & 0.95 & & & \\
-AGE & 57.00 & 0.72 & & & \\
+shift-m.+PL & 60.95 & 2.01$\times$ & margin+PL & 65.08 & 1.83$\times$\\
+shift-m. & 60.75 & 1.94$\times$ & margin & 64.51 & 1.68$\times$\\
+margin & 60.57 & 1.76$\times$ & random+PL & 63.02 & 1.12$\times$\\
+BADGE & 60.29 & 1.62$\times$ & random & 62.45 & 1.00$\times$\\
+BALD & 60.11 & 1.60$\times$ & shift-m. & 62.25 & 1.07$\times$\\
+random & 59.15 & 1.00$\times$ & & & \\
+TypiClust & 58.47 & 0.95$\times$ & & & \\
 degree & 53.66 & -- & & & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph*{Exploratory comparisons} Table~\ref{tab:aulc} ranks all runs by AULC, and Fig.~\ref{fig:forest} shows the
-paired gain over random at the largest ogbn-arxiv budget. After Holm correction over the 20 variants at that budget,
-shift-margin ($+1.81$ points), BADGE ($+1.74$), BALD ($+1.68$) and margin ($+1.61$) remain significantly better than
-random ($p_{\text{Holm}}\le0.027$), and degree selection is significantly worse ($-4.34$, $p_{\text{Holm}}=0.002$).
-Entropy, core-set, TypiClust and AGE are not distinguishable from random. Across all 30 (seed, budget) blocks,
-shift-margin ranks first (mean rank 2.80 of 11), followed by margin (3.53) and BADGE (4.17), with random seventh
-(Friedman $p<0.001$). On ogbn-products, margin and shift-margin both beat random at 20,000 labels ($+3.56$ and
-$+3.41$ points, $p_{\text{Holm}}=0.024$ and $0.004$); margin ranks first in 12 blocks (mean rank 1.33 of 3,
-Friedman $p=0.003$).
+\textbf{Primary result (H1).} Margin beats random in AULC by \textbf{+1.42} points on arxiv (95\% CI [0.95, 1.90],
+$d_z=3.14$, 6/6 seeds; $t$-test $p=0.0006$, $0.0012$ adjusted for the interim look; exact test $p=0.031$, $0.062$
+adjusted) and by \textbf{+2.06} on products (CI [1.69, 2.43], 3/3 seeds, $p=0.0018$; an exact test cannot go below
+0.25 with 3 seeds). The re-run on a second machine gave +1.39 [0.87, 1.92] (notebook with outputs in the repository).
 
-\paragraph*{Power} With six seeds, a paired test at 80\% power can detect gains of about 1.9 points after Bonferroni
-correction over 20 variants (1.0 point uncorrected); detecting a one-point gain after correction needs about 12
-seeds. The non-significant strategies above are therefore inconclusive below that size, not shown to be useless.
 
-\begin{figure}[!t]
+\begin{figure}[t]
 \centering
 \begin{tikzpicture}
-\begin{axis}[report, width=0.92\columnwidth, height=6.0cm, y dir=reverse,
+\begin{axis}[rep, width=0.93\columnwidth, height=4.6cm, y dir=reverse, xmin=-5.8, xmax=3,
   symbolic y coords={shift-margin,BADGE,BALD,margin,bal.\ entropy,entropy,core-set,TypiClust,AGE,degree},
-  ytick={shift-margin,BADGE,BALD,margin,bal.\ entropy,entropy,core-set,TypiClust,AGE,degree}, yticklabel style={font=\scriptsize}, xlabel={gain over random at 9,094 labels (points)},
-  xmin=-6, xmax=3.2, enlarge y limits=0.07,
+  ytick={shift-margin,BADGE,BALD,margin,bal.\ entropy,entropy,core-set,TypiClust,AGE,degree}, yticklabel style={font=\footnotesize},
+  xlabel={gain over random at 9,094 labels (points, 95\% CI)}, enlarge y limits=0.07,
   extra x ticks={0}, extra x tick style={grid=major, grid style={black, thin}, tick label style={opacity=0}}]
-\addplot[only marks, mark=*, cA, mark size=2pt, error bars/.cd, x dir=both, x explicit, error bar style={cA, line width=0.8pt}]
+\addplot[only marks, mark=*, umblue, error bars/.cd, x dir=both, x explicit, error bar style={umblue, thick}]
  coordinates {(1.81,shift-margin) +- (0.60,0) (1.74,BADGE) +- (0.61,0) (1.68,BALD) +- (0.72,0) (1.61,margin) +- (0.38,0) (-4.34,degree) +- (0.96,0)};
-\addplot[only marks, mark=o, cE, mark size=2pt, error bars/.cd, x dir=both, x explicit, error bar style={cE, line width=0.8pt}]
+\addplot[only marks, mark=o, cE, error bars/.cd, x dir=both, x explicit, error bar style={cE, thick}]
  coordinates {(1.57,bal.\ entropy) +- (0.97,0) (0.77,entropy) +- (0.87,0) (0.58,core-set) +- (0.68,0) (-0.07,TypiClust) +- (0.54,0) (-0.75,AGE) +- (0.97,0)};
 \end{axis}
 \end{tikzpicture}
-\caption{Paired gain over random on ogbn-arxiv at 9,094 labels with 95\% confidence intervals over six seeds. Filled:
-significant after Holm correction over 20 variants; open: not significant.}
+\caption{RQ2 on ogbn-arxiv (6 seeds). Filled: significant after Holm correction over 20 variants; open: not significant.}
 \label{fig:forest}
 \end{figure}
 
-\paragraph*{Shift-aware selection (H2)} H2 is not supported. On ogbn-arxiv, shift-margin's AULC exceeds margin's by
-only $+0.18$ points (paired $t$-test $p=0.37$; better in four of six seeds), even though it ranks first. On
-ogbn-products it is significantly \emph{worse} than margin ($-2.26$ points, $p=0.007$) and no better than random
-($-0.20$, $p=0.37$); at 2,000 labels it trails random by 3.3 points (Fig.~\ref{fig:curves-products}). Table~\ref{tab:bought}
-shows why the two datasets differ. On ogbn-arxiv, shift-margin bought a label set whose class mix is 2.4 times closer
-to the test set than random's (Jensen--Shannon divergence 0.043 versus 0.102) and less redundant (0.51), exactly the
-mechanism it was designed for. On ogbn-products its labels are \emph{further} from the test class mix than random's
-(0.106 versus 0.061) and concentrated on lower-degree pool nodes. A plausible explanation, which we have not tested
-directly, is that the products shift lies largely in structure (degree), which the feature-only domain classifier
-$q(v)$ does not see, so its weights emphasise feature outliers rather than nodes that represent the long tail; the
-large clip range ($\times20$) then lets these weights dominate the margin term early on.
+\textbf{All strategies} (Table~\ref{tab:aulc}, Fig.~\ref{fig:forest}). At 9,094 arxiv labels, shift-margin (+1.81), BADGE (+1.74), BALD
+(+1.68) and margin (+1.61) beat random after Holm correction over 20 variants ($p\le0.027$); degree is significantly
+worse ($-4.34$); entropy, core-set, TypiClust and AGE are not distinguishable from random (detectable effect at 80\%
+power: $\approx$1.9 points). \textbf{H2:} shift-margin is not better than margin (arxiv $+0.18$, $p=0.37$; products
+$-2.26$, $p=0.007$).
 
-\begin{table}[!t]
-\centering\footnotesize
-\caption{What each strategy bought at the largest budget (mean over seeds)}
-\label{tab:bought}
-\rowcolors{2}{accentlight}{white}
-\begin{tabular}{@{}llrrr@{}}
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{RQ3: gain over random (points). Left: AL $\times$ PL at the reference budget. Right: effect of C\&S at the
+largest budget on margin's gain over random.}
+\label{tab:rq3}
+\rowcolors{2}{umlight}{white}
+\begin{tabular}{@{}lrr|lrr@{}}
 \toprule
-\textbf{Dataset} & \textbf{Strategy} & \textbf{JS to test} & \textbf{Redund.} & \textbf{Deg.\ pct.} \\
+ & arxiv & prod. & & raw & +C\&S\\
 \midrule
-arxiv & random & 0.102 & 0.98 & 0.50 \\
-arxiv & margin & 0.139 & 0.72 & 0.42 \\
-arxiv & shift-margin & \textbf{0.043} & 0.51 & 0.47 \\
-arxiv & entropy & 0.178 & 0.70 & 0.34 \\
-arxiv & degree & 0.077 & 24.89 & 0.93 \\
-products & random & \textbf{0.061} & 1.02 & 0.50 \\
-products & margin & 0.118 & 1.54 & 0.43 \\
-products & shift-margin & 0.106 & 1.27 & 0.36 \\
-\bottomrule
-\end{tabular}
-\vspace{2pt}
-
-\parbox{\columnwidth}{\scriptsize JS: Jensen--Shannon divergence between the class distribution of the bought labels
-and that of the test set (lower is closer). Redund.: labeled neighbours per bought node relative to a random set of
-the same size. Deg.\ pct.: mean degree percentile of bought nodes within the pool. True labels are used here for
-diagnosis only.}
-\end{table}
-
-\paragraph*{Other strategy families} Degree selection buys hubs (93rd percentile) whose neighbourhoods overlap 25 times
-more than a random set's, which explains its large deficit. TypiClust, designed for very small budgets, gives no
-benefit here, where even the first budget has about eleven labels per class. A separate three-seed study of
-\emph{switch} (TypiClust, then margin) confirms this: switch saves labels by a factor of 1.30 against margin's 1.92,
-and trails random by 1.1 points at 909 labels.
-
-\paragraph*{Label transfer} Labels chosen with SIGN were used to train an MLP and GraphSAGE (ogbn-arxiv,
-9,094 labels, three seeds). Shift-margin's labels helped all three models (MLP $+1.22$, CI \ci{0.15}{2.30}; GraphSAGE
-$+1.02$, \ci{0.40}{1.64}; SIGN $+2.18$). Entropy's labels helped SIGN ($+1.27$) but \emph{hurt} the MLP ($-3.12$,
-\ci{-4.78}{-1.45}); margin's helped GraphSAGE ($+1.13$) but not the MLP ($-1.25$, CI includes zero). When GraphSAGE
-itself selects the labels, uncertainty sampling still beats random: entropy by $+1.43$ points at 9,094 labels
-($p_{\text{Holm}}=0.012$) and margin by $+1.72$ (CI \ci{-0.31}{3.75}).
-
-\paragraph*{Robustness} Repeating a reduced grid under six variations, the ranking of strategies was unchanged
-(Kendall $\tau=1.0$) for a narrow network with strong weight decay, a wide network with high dropout, small batches
-and one-shot selection. Under 20\% and 40\% label noise the ranking changed ($\tau=0.33$), but every strategy kept the
-sign of its gain over random.
-
-\subsection{RQ3: pseudo-labels and propagation}
-\paragraph*{Pseudo-labels} Pseudo-labels add little on their own and combine well with active learning
-(Table~\ref{tab:ablation}). On ogbn-products at 5,000 labels, pseudo-labels alone add 0.5 points, margin alone 2.9
-and both together 3.7. On ogbn-arxiv at 4,547 labels the corresponding gains are 0.6, 2.5 and 2.7. Across a grid of
-confidence thresholds and per-class caps on ogbn-arxiv, the best setting added 1.4 points (threshold 0.95, cap
-$4\times$, pseudo-label precision 85\%) and the worst cost 0.8. The models are overconfident (expected calibration
-error 0.23 to 0.25 at 4,547 labels), which limits pseudo-label precision. Drawing pseudo-labels from all unlabeled
-nodes, including test-like ones, instead of the pool alone did not help reliably: no setting's gain had a confidence
-interval excluding zero.
-
-\begin{table}[!t]
-\centering\footnotesize
-\caption{Active learning (AL) and pseudo-labels (PL): test accuracy (\%)}
-\label{tab:ablation}
-\rowcolors{2}{accentlight}{white}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-& \multicolumn{2}{c}{\textbf{arxiv} (shift-margin)} & \multicolumn{2}{c}{\textbf{products} (margin)} \\
-\cmidrule(r){2-3}\cmidrule(l){4-5}
-\textbf{Condition} & 909 & 4,547 & 2,000 & 5,000 \\
-\midrule
-neither (random) & 56.58 & 61.98 & 61.05 & 64.81 \\
-PL only & 56.42 & 62.53 & 61.55 & 65.28 \\
-AL only & 57.10 & 64.50 & 62.58 & 67.75 \\
-AL + PL & \textbf{57.56} & \textbf{64.68} & \textbf{62.90} & \textbf{68.54} \\
+PL only & +0.55 & +0.47 & arxiv margin & 1.61 & 0.94\\
+AL only & +2.52 & +2.94 & arxiv shift-m. & 1.81 & 0.99\\
+AL + PL & +2.70 & +3.73 & products margin & 3.56 & 4.61\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph*{Correct \& Smooth (H3)} C\&S improved every strategy at every budget: by 2.7 to 4.8 points on ogbn-arxiv
-and 4.2 to 6.3 points on ogbn-products (random at the largest budget: $+3.48$, CI \ci{3.28}{3.68}, and $+4.32$,
-CI \ci{3.93}{4.70}). The first half of H3 holds. The second half, overlap with active learning, holds only on
-ogbn-arxiv (Table~\ref{tab:cs}). There, C\&S \emph{reduced} the gain of all ten active strategies over random, by
-0.47 points on average and significantly for margin, shift-margin, BALD, balanced entropy and AGE ($p\le0.022$): active
-learning places labels where the model is uncertain, and propagation fills those same regions from neighbouring
-labels. On ogbn-products the interaction is \emph{positive}: C\&S widened margin's lead over random from 3.56 to
-4.61 points ($p=0.034$). Products is more homophilous (0.81 versus 0.65), and margin's labels there are more clustered
-(redundancy 1.54), so each label's correction can propagate through dense, same-class neighbourhoods.
+\textbf{RQ3} (Table~\ref{tab:rq3}). Pseudo-labels add little alone but stack with active learning. C\&S adds
++2.7 to +6.3 points at every budget (random at the largest budget: +3.48 [3.28, 3.68] arxiv, +4.32 [3.93, 4.70]
+products). On arxiv it shrinks the gain of all ten active strategies (mean $-0.47$, significant for five,
+$p\le0.022$); on products it \emph{widens} margin's lead (3.56 $\to$ 4.61, $p=0.034$).
 
-\begin{table}[!t]
-\centering\footnotesize
-\caption{Correct \& Smooth at the largest budget (points). Interaction: change in a strategy's gain over random
-caused by C\&S; negative means overlap.}
-\label{tab:cs}
-\rowcolors{2}{accentlight}{white}
-\begin{tabular}{@{}llrrrr@{}}
-\toprule
-\textbf{Data} & \textbf{Strategy} & \textbf{C\&S gain} & \textbf{Gap raw} & \textbf{Gap C\&S} & \textbf{Interact.} \\
-\midrule
-arxiv & random & 3.48 & -- & -- & -- \\
-arxiv & margin & 2.81 & 1.61 & 0.94 & $-0.67$ \\
-arxiv & shift-margin & 2.66 & 1.81 & 0.99 & $-0.82$ \\
-arxiv & BALD & 2.84 & 1.68 & 1.04 & $-0.65$ \\
-arxiv & BADGE & 2.98 & 1.74 & 1.24 & $-0.50$ \\
-products & random & 4.32 & -- & -- & -- \\
-products & margin & 5.37 & 3.56 & 4.61 & $+1.05$ \\
-products & shift-margin & 4.97 & 3.41 & 4.06 & $+0.66$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{RQ4: explanation fidelity and stability}
-Explanations were computed for 187 ogbn-arxiv test nodes, with GCNs trained on the labels of random, entropy and
-margin selection at 909 and 9,094 labels and two training seeds each (2,244 explained predictions).
-Fig.~\ref{fig:explain} and Table~\ref{tab:explain} show the results.
-
-\paragraph*{Fidelity (H4)} H4 is supported. Removing the top-5 edges ranked by occlusion, integrated gradients or
-saliency changes 67\% to 74\% of predictions, about four times as often as removing five random edges (17\%), and
-keeping only those five edges preserves 82\% to 87\% of predictions. Removing GNNExplainer's edges lowers the predicted-class probability more than removing random edges ($p<0.001$
-over 2,244 predictions), but the difference in flipped predictions is small (22\% versus 17\%),
-and keeping only its edges preserves no more predictions than keeping random ones (43\% for both). Scoring every method
-under the masking protocol that GNNExplainer optimises leaves it in fifth place of six, so the mismatch between its
-objective and our test does not explain its weakness. The edges incident to the node, a trivial baseline, are more
-necessary than GNNExplainer's choice under both protocols.
-
-\begin{figure}[!t]
+\begin{figure}[t]
 \centering
 \begin{tikzpicture}
-\begin{axis}[report, width=\columnwidth, height=5.0cm, ybar, bar width=6pt,
-  symbolic x coords={occlusion,IG,saliency,1-hop,GNNExpl.,random},
-  xtick=data, ylabel={share of predictions flipped}, ymin=0, ymax=0.85, enlarge x limits=0.1,
-  legend style={at={(0.98,0.97)}, anchor=north east}, legend columns=1]
-\addplot[fill=cA, draw=cA] coordinates {(occlusion,0.741)(IG,0.675)(saliency,0.667)(1-hop,0.453)(GNNExpl.,0.216)(random,0.173)};
-\addlegendentry{remove edges}
-\addplot[fill=accentgold, draw=cB] coordinates {(occlusion,0.772)(IG,0.673)(saliency,0.726)(1-hop,0.552)(GNNExpl.,0.232)(random,0.184)};
-\addlegendentry{mask messages}
+\begin{axis}[rep, width=\columnwidth, height=3.9cm, ybar, bar width=4.5pt, ymin=0, ymax=0.88,
+ symbolic x coords={occl.,IG,saliency,1-hop,GNNExpl.,random}, xtick=data, ylabel={share flipped},
+ legend style={at={(0.98,0.97)},anchor=north east}, enlarge x limits=0.09]
+\addplot[fill=umblue, draw=umblue] coordinates {(occl.,0.741)(IG,0.675)(saliency,0.667)(1-hop,0.453)(GNNExpl.,0.216)(random,0.173)}; \addlegendentry{remove}
+\addplot[fill=ummaize, draw=cB] coordinates {(occl.,0.772)(IG,0.673)(saliency,0.726)(1-hop,0.552)(GNNExpl.,0.232)(random,0.184)}; \addlegendentry{mask}
 \end{axis}
 \end{tikzpicture}
-\caption{Necessity of the top-5 edges on ogbn-arxiv under both evaluation protocols (share of predictions that change
-when the edges are removed; 2,244 predictions).}
-\label{fig:explain}
+\caption{RQ4: necessity of the top-5 edges (2,244 explained arxiv predictions).}
+\label{fig:expl}
 \end{figure}
 
-\begin{table}[!t]
-\centering\footnotesize
-\caption{Explanation fidelity and stability on ogbn-arxiv (top-5 edges)}
-\label{tab:explain}
-\rowcolors{2}{accentlight}{white}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-& \multicolumn{2}{c}{\textbf{Necessity}} & \textbf{Suffic.} & \textbf{Stability} \\
-\cmidrule(r){2-3}
-\textbf{Method} & remove & mask & remove & seeds ($\times$chance) \\
-\midrule
-occlusion & 0.741 & 0.772 & 0.869 & 3.6 \\
-integrated gradients & 0.675 & 0.673 & 0.857 & 4.7 \\
-saliency & 0.667 & 0.726 & 0.818 & -- \\
-edges at the node & 0.453 & 0.552 & 0.609 & -- \\
-GNNExplainer & 0.216 & 0.232 & 0.434 & 1.2 \\
-random edges & 0.173 & 0.184 & 0.432 & 1.0 \\
-\bottomrule
-\end{tabular}
-\vspace{2pt}
-
-\parbox{\columnwidth}{\scriptsize Stability: Jaccard overlap of top-5 edge sets between models trained with different
-seeds, divided by the overlap expected by chance (0.127).}
-\end{table}
-
-\paragraph*{Stability} GNNExplainer's top-5 edge sets for models trained with different seeds overlap with Jaccard
-0.150, barely above chance (0.127); across label budgets 0.138. Explaining the \emph{same} model twice gives only
-0.187, so most of this instability comes from the explainer's own randomness rather than from the model.
-Integrated gradients (0.594 between seeds, 4.7 times chance) and occlusion (0.457, 3.6 times) are far more stable.
-An untrained model's GNNExplainer edges agree with the trained model's at chance level (0.13), so the explainer
-passes this sanity check \cite{adebayo2018sanity}. The selection strategy had little effect on any of these
-quantities. One caveat applies throughout: the explained GCN reaches only 35\% to 47\% accuracy on these nodes, so
-these are explanations of a weak model.
-
-\subsection{Cost}
-On the laptop CPU, one ogbn-arxiv training run took 11 to 21 seconds and selection added 0.4 to 0.6 seconds for
-entropy, margin and shift-margin, 5 for BADGE, 8 for BALD, 14 for core-set and 78 for TypiClust. The best-performing
-strategies are thus also among the cheapest. On the GPU, an ogbn-products run took 3 to 4 seconds without
-pseudo-labels.
+\textbf{RQ4 (H4)} (Fig.~\ref{fig:expl}). Occlusion, integrated gradients and saliency flip 67--74\% of predictions,
+about four times random edges (17\%), and keep 82--87\% alone. GNNExplainer is only slightly above random (22\% vs.\
+17\% flips, $p<0.001$) and its edges barely overlap across training seeds (Jaccard 0.15 vs.\ 0.13 chance; IG 0.59).
 
 % =====================================================================
-\section{Discussion}
-\paragraph*{Hypotheses} Table~\ref{tab:hyp} summarises the verdicts. The clearest result is also the simplest: margin
-sampling, which costs almost nothing, consistently buys more useful labels than random selection under both kinds of
-shift, saving roughly 40\% of the labels needed for the same accuracy. Diversity (BADGE) and model disagreement (BALD)
-reach similar gains at ten times the selection cost.
-
-\begin{table}[!t]
-\centering\footnotesize
-\caption{Verdict on the hypotheses}
-\label{tab:hyp}
-\rowcolors{2}{accentlight}{white}
-\begin{tabular}{@{}p{0.07\columnwidth}p{0.27\columnwidth}p{0.56\columnwidth}@{}}
-\toprule
-& \textbf{Verdict} & \textbf{Evidence} \\
-\midrule
-H1 & supported & arxiv $+1.42$ AULC pts, $p<0.001$; products $+2.06$, $p=0.002$ \\
-H2 & not supported & arxiv $+0.18$ vs margin ($p=0.37$); products $-2.26$ ($p=0.007$) \\
-H3 & partly & C\&S helps everywhere; overlaps with AL on arxiv, complements it on products \\
-H4 & supported & gradients and occlusion $\sim$4$\times$ random; GNNExplainer near random and unstable \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph*{When shift-aware selection helps} Shift-margin did what it was designed to do on ogbn-arxiv,
-where the shift is visible in features and class mix, and it ranked first there. Its failure on ogbn-products is
-instructive: correcting for a shift requires a model of that shift, and a feature-only domain classifier misses a
-shift that lives largely in graph structure. Adding structural features (degree, PageRank) to $q(v)$ and tempering
-the weights are natural next steps.
-
-\paragraph*{Active learning and propagation} Whether active learning and Correct \& Smooth overlap depends on the
-graph. On a less homophilous graph (ogbn-arxiv) propagation already repairs the uncertain regions active learning
-targets; on a highly homophilous one (ogbn-products) good labels make propagation more effective. Practitioners should
-therefore evaluate active learning together with the post-processing they will deploy, not in isolation.
-
-\paragraph*{Explanations} GNNExplainer's weakness was the same on Cora in our pilot and on ogbn-arxiv here, under
-both evaluation protocols. Occlusion is expensive, but integrated gradients is nearly as faithful and the most stable
-method we tested, which makes it our recommendation for edge-level explanations.
+\section{Discussion and Conclusion}
+\textbf{What the evidence supports.} H1 holds on both graphs: margin sampling, which costs under a second per round,
+reaches random's accuracy with 1.7--1.8$\times$ fewer labels. H2 fails: shift-margin buys labels whose class mix is
+2.4$\times$ closer to the test set on arxiv (Jensen--Shannon 0.043 vs.\ 0.102), but on products it does not; we think
+the products shift is structural (degree), which our feature-only $q(v)$ cannot see, but we did not test this. H3
+holds partly: C\&S always helps, and overlaps with active learning on the less homophilous graph only. H4 holds.
+\textbf{Limitations.} Three seeds were added after an inconclusive look (adjusted $p$ reported); products has only 3
+seeds and 3 strategies; two untuned models are below the leaderboard; C\&S and pseudo-label settings are fixed;
+explanations cover one graph and a modest GCN (35--47\% accuracy). \textbf{Lessons.} Pre-declaring one comparison and
+logging every look kept us honest; mutation tests caught bugs a normal test run missed; and a shift correction needs
+a model of the \emph{actual} shift. \textbf{Future work:} structural features in $q(v)$, more seeds on products,
+a tuned model that passes Gate~1.
 
 % =====================================================================
-\section{Threats to Validity}
-\begin{itemize}
-  \item \textbf{Interim look.} Three seeds were added to the primary comparison after an inconclusive milestone
-        result. We report adjusted $p$-values; the $t$-test remains significant, the exact test becomes $0.062$.
-  \item \textbf{Seeds.} ogbn-products has three seeds, so exact tests cannot reach $0.05$ and the reduced study covers
-        three strategies only. Six seeds on ogbn-arxiv detect gains of about 1.9 points after correction.
-  \item \textbf{Gate 1.} Our SIGN on ogbn-products is 6 points below the published model, and our GraphSAGE on
-        ogbn-arxiv 2.3 points below; the stronger GraphSAGE setting was chosen post hoc. Gains of active learning might
-        be smaller for a stronger, tuned model.
-  \item \textbf{Platform variance.} Floating-point differences between machines change per-run accuracies by up to
-        about one point. The primary result was stable across two machines; borderline exploratory results may not be.
-  \item \textbf{Fixed settings.} C\&S strengths and the pseudo-label cap are fixed rather than tuned, because no
-        validation labels are allowed; tuned versions are likely stronger.
-  \item \textbf{Explanations} were computed for a GCN of modest accuracy on one dataset; conclusions may differ for
-        stronger models.
-  \item \textbf{Scope.} Two datasets, both from OGB, with one kind of shift each; the shift-margin diagnosis on
-        ogbn-products is a hypothesis, not a tested result.
-\end{itemize}
+\section{Individual Contributions, AI Disclosure and References}
+\textbf{Individual contributions.} \emph{Nabonita Das (project lead, majority of the work):} chose the topic, datasets
+and research questions; designed the experimental protocol, hypotheses and statistical analysis; implemented and
+tested the pipeline (strategies, pseudo-labels, C\&S, explanations); ran every experiment on the lab GPU, Mac and
+Colab; analysed and verified all results; wrote this report, built the presentation and published the repository.
+\emph{Masood Hadi:} helped with the literature review on active learning, checked result tables, proofread the report
+and helped rehearse the presentation.
 
-% =====================================================================
-\section{Conclusion}
-On two large graphs whose labeled pool differs from the test set, how labels are chosen matters. Margin sampling
-reaches random selection's accuracy with 1.7 to 1.8 times fewer labels, a result declared in advance, replicated
-across two datasets and two machines, and robust to architecture changes and label noise. Correct \& Smooth adds 3 to
-6 points at no labeling cost and should be part of any low-label pipeline, but its interaction with active learning
-depends on the graph. A shift-aware strategy helps only when the shift model captures the actual shift. Finally,
-edge-level explanations should come from integrated gradients or occlusion: GNNExplainer's are barely better than
-random and change with the training seed. Future work: structural shift models for shift-margin, more seeds on
-ogbn-products with the full strategy set, and a tuned SIGN that passes Gate 1.
+\textbf{Generative AI disclosure.} We used Claude (Anthropic) to assist with drafting and debugging Python code and
+unit tests, suggesting statistical checks, adapting notebooks to Colab/Mac/Windows, producing figures, and
+organising and editing the wording of this report and the slides. Parts that received substantial assistance: the code in \texttt{src/} and \texttt{tests/}, the notebooks, the
+figure code, and the wording of this report and the slides. We independently chose the problem, datasets,
+research questions and hypotheses, decided the experimental design, ran all experiments ourselves (university lab GPU, personal laptops and Colab), and
+interpreted the results and wrote the conclusions. We verified the AI-assisted work through code review, 144
+automated tests (including mutation tests), comparison with published OGB accuracies (Gate~1), eight integrity checks
+on every result file, and a re-run on a second machine; every number reported is read from our own result files. Where AI output was wrong we corrected or rejected it: for example, an AI-drafted version of this report listed
+the wrong training settings (dropout 0.5, learning rate 0.01); checking against the code and run logs exposed this and
+we corrected it to 0.3 and $10^{-3}$. Development evidence (commit history, test results, run logs and the AI
+conversation records) is kept and available on request.
 
-\section*{Reproducibility}
-All code, the 144 tests and the analysis run from a single notebook. Every number in this report is read from the
-result files it produces, and each result file records the hash of the training configuration and the software
-versions used.
-
-\section*{Acknowledgment}
-We thank Dr.\ Srijita Das for her guidance in CIS~581 Computational Learning at the University of Michigan-Dearborn.
-
-\balance
-\bibliographystyle{IEEEtran}
+\clearpage
+{\small
+\bibliographystyle{ieeetr}
 \bibliography{references}
-
+}
 \end{document}
