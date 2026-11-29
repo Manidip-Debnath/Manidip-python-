@@ -296,9 +296,7 @@ Cs_581_final_project/
 ├── notebooks/
 │   ├── label_efficient_learning_final_run_with_outputs.ipynb   final run, all outputs
 │   ├── second_machine_rerun_windows_cpu_with_outputs.ipynb    arxiv re-run on a second machine (+1.39 [0.87, 1.92])
-│   ├── run_on_colab_T4_gpu.ipynb                               Google Colab (T4 GPU)
-│   ├── run_on_windows_cpu.ipynb                                Windows + VS Code (CPU)
-│   └── run_on_mac_cpu.ipynb                                    Mac + VS Code (CPU)
+│   └── run_on_colab_T4_gpu.ipynb                               Google Colab (T4 GPU)
 ├── results/
 │   ├── ogbn-arxiv/           raw results, statistics, figures, explanations, REPORT.md / .html, LaTeX tables
 │   ├── ogbn-products/        same for ogbn-products
@@ -349,8 +347,6 @@ to `results/`. Finished steps are skipped when a notebook is run again, so a sto
 | Notebook | Hardware | Approximate time |
 |---|---|---|
 | `run_on_colab_T4_gpu.ipynb` | Google Colab, T4 GPU | a few hours |
-| `run_on_mac_cpu.ipynb` | Mac (Apple silicon or Intel), 16 GB RAM | about 2.5 hours for ogbn-arxiv |
-| `run_on_windows_cpu.ipynb` | Windows, 16 GB RAM | several hours |
 
 ogbn-products needs about 10 GB of free RAM, or a GPU.
 
